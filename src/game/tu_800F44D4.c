@@ -86,7 +86,7 @@ extern void fn_800BF204(void *, s32);
 extern void fn_800D640C(void *);
 extern void fn_800F2670(void);
 extern void fn_80098A5C(u8, u8);
-extern void fn_8009D008(s32, s32, s32);
+extern void StreamPlay(s32, s32, s32);
 
 #define W_800F44D4 ((u8 *)lbl_802F2B50)
 
@@ -240,7 +240,7 @@ void fn_800F44D4(u8 *arg0, WorkInit *arg1) {
     }
     fn_800F2670();
     fn_80098A5C(lbl_802F2810[1], lbl_802F2810[2]);
-    fn_8009D008(1, 1, 0x80);
+    StreamPlay(1, 1, 0x80);
 }
 
 s32 fn_800F4928(void) {

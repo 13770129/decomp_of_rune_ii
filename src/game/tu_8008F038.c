@@ -83,13 +83,13 @@ static Spark_8008F038 lbl_8027DF30;
 static Vec lbl_8027DF4C;
 static Link_8008F038 lbl_8027DF58[3];
 static Link_8008F038 lbl_8027E090[3];
-extern u8 fn_80006074(void *);
+extern u8 HeapFree(void *);
 struct Link_8008F038;
 extern struct Link_8008F038 *lbl_802F28AC;
 struct Emit_8008F038;
 extern void fn_80092730(struct Emit_8008F038 *);
 extern void *memset(void *, int, unsigned long);
-extern void *fn_800060A0(s32);
+extern void *HeapAlloc(s32);
 
 typedef struct {
     u8 r, g, b, a;
@@ -183,7 +183,7 @@ void fn_8008F1C4(void)
 {
     lbl_8027DEC8[0] = 0;
     lbl_8027DEC8[1] = 0;
-    fn_80006074(lbl_8027DEC8[2]);
+    HeapFree(lbl_8027DEC8[2]);
     lbl_8027DEC8[2] = 0;
 }
 
@@ -218,7 +218,7 @@ void fn_8008F3BC(void)
 {
     void *buf;
 
-    buf = fn_800060A0(0x3000);
+    buf = HeapAlloc(0x3000);
     lbl_8027DEC8[2] = buf;
     lbl_8027DEC8[1] = (void *)1;
     lbl_8027DEC8[0] = 0;
@@ -2119,7 +2119,7 @@ Emit_8008F038 *fn_80093018(Emit_8008F038 *e, f32 (*parent)[4]) {
 }
 
 
-extern void *fn_800060A0(s32);
+extern void *HeapAlloc(s32);
 extern void fn_800069DC(Sk_8008F038 *, void *, f32 (*)[4]);
 
 extern f32 PSVECMag(Vec *);
@@ -2249,10 +2249,10 @@ Emit_8008F038 *fn_800939D4(Emit_8008F038 *e, void *arg1) {
             return e;
         }
         n = part->unk4;
-        buf22 = fn_800060A0(n * 0x2C);
+        buf22 = HeapAlloc(n * 0x2C);
         memcpy(buf22, sk->unk40, n * 0x2C);
         copy.unk40 = buf22;
-        buf21 = fn_800060A0(n * 0x30);
+        buf21 = HeapAlloc(n * 0x30);
         memcpy(buf21, sk->unk44, n * 0x30);
         copy.unk44 = buf21;
         copy.unk50 -= 1.0f;
@@ -2276,10 +2276,10 @@ Emit_8008F038 *fn_800939D4(Emit_8008F038 *e, void *arg1) {
             }
             if (t == 0) {
                 if (buf22 != 0) {
-                    fn_80006074(buf22);
+                    HeapFree(buf22);
                 }
                 if (buf21 != 0) {
-                    fn_80006074(buf21);
+                    HeapFree(buf21);
                 }
                 return 0;
             }
@@ -2319,10 +2319,10 @@ Emit_8008F038 *fn_800939D4(Emit_8008F038 *e, void *arg1) {
             t->color.a = ca;
         }
         if (buf22 != 0) {
-            fn_80006074(buf22);
+            HeapFree(buf22);
         }
         if (buf21 != 0) {
-            fn_80006074(buf21);
+            HeapFree(buf21);
         }
     }
     {
@@ -3115,16 +3115,16 @@ void fn_800967B8(void) {
             fn_80092730(n->unk3C);
         }
     }
-    if (fn_80006074(lbl_802F28B8)) {
+    if (HeapFree(lbl_802F28B8)) {
         lbl_802F28B8 = 0;
     }
-    if (fn_80006074(lbl_802F28B4)) {
+    if (HeapFree(lbl_802F28B4)) {
         lbl_802F28B4 = 0;
     }
-    if (fn_80006074(lbl_802F28A4)) {
+    if (HeapFree(lbl_802F28A4)) {
         lbl_802F28A4 = 0;
     }
-    if (fn_80006074(lbl_802F289C)) {
+    if (HeapFree(lbl_802F289C)) {
         lbl_802F289C = 0;
     }
     lbl_802F28B0 = 0;
@@ -3234,10 +3234,10 @@ static inline void fn_80096940_trails(void) {
 }
 
 void fn_80096940(void) {
-    lbl_802F28B8 = fn_800060A0(0x37AA0);
-    lbl_802F28B4 = fn_800060A0(0xD000);
-    lbl_802F28A4 = fn_800060A0(0xC800);
-    lbl_802F289C = fn_800060A0(0xE00);
+    lbl_802F28B8 = HeapAlloc(0x37AA0);
+    lbl_802F28B4 = HeapAlloc(0xD000);
+    lbl_802F28A4 = HeapAlloc(0xC800);
+    lbl_802F289C = HeapAlloc(0xE00);
     OSInitFastCast();
     memset(lbl_802F28B8, 0, 0x37AA0);
     memset(lbl_802F28B4, 0, 0xD000);

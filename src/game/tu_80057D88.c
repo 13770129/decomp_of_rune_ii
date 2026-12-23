@@ -5,7 +5,7 @@ extern long long OSCheckStopwatch(struct OSStopwatch *);
 extern struct OSStopwatch lbl_80211B48;
 extern u8 lbl_80211B80[];
 extern void fn_800A1778(void *);
-extern void fn_80006074(void *);
+extern void HeapFree(void *);
 extern void fn_80024A68(void *);
 
 typedef f32 Mtx[3][4];
@@ -47,26 +47,26 @@ extern f32 fn_8004A8B0(void *, ...);
 extern void fn_8004B0A0(void *, ...);
 extern void fn_80080960(Color_80057D88, s32, f32);
 extern void fn_8008099C(Color_80057D88, s32, f32);
-extern void fn_8009D008(s32, s32, s32);
-extern void fn_80005BA4(void);
+extern void StreamPlay(s32, s32, s32);
+extern void UpdatePads(void);
 extern u32 fn_80006014(s32);
 extern u32 fn_8007E578(void);
 extern u32 fn_8007E518(void);
 extern s32 fn_800D6938(s32);
-extern void fn_8009CD48(void);
+extern void StreamStopAll(void);
 extern void GXDrawDone(void);
 extern void VISetBlack(s32);
 extern void VIFlush(void);
 extern void VIWaitForRetrace(void);
 extern s32 DVDCheckDisk(void);
 extern void OSResetSystem(s32, u32, s32);
-extern s32 fn_80017A84(void);
+extern s32 UpdateWhileLoading(void);
 extern void fn_8007FF00(void);
 extern void fn_8001778C(void *, s32, s32);
 extern void fn_80016D78(void *, s32);
 extern void fn_8008031C(void);
 extern void fn_8007FE34(void);
-extern void fn_8009C994(s32, s32, s32);
+extern void StreamFade(s32, s32, s32);
 
 typedef struct {
     f32 v[5];
@@ -84,7 +84,7 @@ static inline u32 CheckReset_80057D88(void) {
     if (fn_8007E578() == 1 || fn_8007E518() == 1) {
         while (fn_800D6938(0) == -1 || fn_800D6938(1) == -1) {
         }
-        fn_8009CD48();
+        StreamStopAll();
         GXDrawDone();
         VISetBlack(1);
         VIFlush();
@@ -156,14 +156,14 @@ s32 fn_80057D88(void)
     }
     end = &ents[11];
     FadeIn_80057D88();
-    fn_8009D008(3, 0, 0x80);
+    StreamPlay(3, 0, 0x80);
     while (run != 0) {
-        fn_80005BA4();
+        UpdatePads();
         btn = fn_80006014(0);
         if (CheckReset_80057D88() != 0) {
             continue;
         }
-        if (fn_80017A84() != 0) {
+        if (UpdateWhileLoading() != 0) {
             continue;
         }
         fn_8007FF00();
@@ -210,11 +210,11 @@ s32 fn_80057D88(void)
             run = 0;
         }
     }
-    fn_8009C994(3, 2, 0x14);
+    StreamFade(3, 2, 0x14);
     return 0;
 }
 
-extern void fn_80053478(void);
+extern void InitSystem(void);
 extern void fn_800057D0(void);
 extern void fn_80005690(s32, s32, s32, s32);
 extern void fn_80044CE0(void);
@@ -292,7 +292,7 @@ void main(void)
     u8 *g;
     u8 id;
 
-    fn_80053478();
+    InitSystem();
     fn_800057D0();
     fn_80005690(0x20, 0x20, 0x260, 0x1C0);
     fn_80044CE0();
@@ -323,7 +323,7 @@ void main(void)
     fn_8005665C();
     fn_8004C1C0();
     fn_80060DD0();
-    fn_80005BA4();
+    UpdatePads();
     for (;;) {
         fn_80054974();
         fn_800533E4();
@@ -609,11 +609,11 @@ static inline void Free_80058B7C(u8 *obj)
     (*(s32 *)(lbl_80211B80 + 0x1C))--;
     fn_800A1778(obj);
     if (*(void **)(obj + 0x44) != NULL) {
-        fn_80006074(*(void **)(obj + 0x44));
+        HeapFree(*(void **)(obj + 0x44));
         *(void **)(obj + 0x44) = NULL;
     }
     if (*(void **)(obj + 0x40) != NULL) {
-        fn_80006074(*(void **)(obj + 0x40));
+        HeapFree(*(void **)(obj + 0x40));
         *(void **)(obj + 0x40) = NULL;
     }
     if (*(u32 *)(*(u8 **)(obj + 0x3C) + 0x1C) != 0) {
@@ -641,11 +641,11 @@ void fn_80058B7C(void *arg0)
     (*(s32 *)(lbl_80211B80 + 0x1C))--;
     fn_800A1778(obj);
     if (*(void **)(obj + 0x44) != NULL) {
-        fn_80006074(*(void **)(obj + 0x44));
+        HeapFree(*(void **)(obj + 0x44));
         *(void **)(obj + 0x44) = NULL;
     }
     if (*(void **)(obj + 0x40) != NULL) {
-        fn_80006074(*(void **)(obj + 0x40));
+        HeapFree(*(void **)(obj + 0x40));
         *(void **)(obj + 0x40) = NULL;
     }
     if (*(u32 *)(*(u8 **)(obj + 0x3C) + 0x1C) != 0) {

@@ -52,7 +52,7 @@ extern void *memcpy(void *, const void *, u32);
 extern void fn_8000586C(void *, void *);
 extern void fn_80005920(void *, void *);
 
-s32 fn_80005BA4(void) {
+s32 UpdatePads(void) {
     s32 i;
     u16 oldButton;
     u32 m[4] = {0, 0, 0, 0};

@@ -116,14 +116,14 @@ extern void fn_800A103C(void *);
 extern void fn_800967A8(void);
 extern void fn_8000DE7C(void *);
 extern void fn_800548EC(void *);
-extern void fn_80006074(void *);
+extern void HeapFree(void *);
 extern void fn_800809D8(s32, s32, s32, s32, Color_80055258);
 extern void fn_80080D94(s32, f32, f32);
 extern u8 lbl_80211C18[];
 extern u8 lbl_8020C098[];
 extern void fn_80058C0C(void *, void *);
 extern void fn_800A17C4(void *, u16);
-extern void fn_80017D70(const char *, void *);
+extern void LoadFile(const char *, void *);
 extern void fn_8004BCEC(void *);
 extern int rand(void);
 extern u8 lbl_802F28F8[2];
@@ -134,7 +134,7 @@ extern void fn_8009A000(void);
 extern void fn_80047928(s32, s32, u16, void (*)(void));
 extern void fn_80080960(Color_80055258, s32, f32);
 extern void fn_8008099C(Color_80055258, s32, f32);
-extern void fn_80005BA4(void);
+extern void UpdatePads(void);
 extern void fn_8007FF00(void);
 extern void fn_80023448(void);
 extern void fn_8001778C(void *, s32, s32);
@@ -332,7 +332,7 @@ void fn_80056508(u16 i) {
     e->unk4 = NULL;
     fn_80058F38(f);
     f->unk0 = 0;
-    fn_80006074(lbl_802F27D4[i]);
+    HeapFree(lbl_802F27D4[i]);
 }
 
 void fn_800563DC(void) {
@@ -437,12 +437,12 @@ void fn_800560E8(void) {
     for (i = 0; i <= 6; i++, b++) {
         b->unk4 = NULL;
     }
-    fn_80006074(lbl_802F27D4[0]);
+    HeapFree(lbl_802F27D4[0]);
     if (lbl_802F27D4[1] != NULL) {
-        fn_80006074(lbl_802F27D4[1]);
+        HeapFree(lbl_802F27D4[1]);
     }
-    fn_80006074(lbl_802F27D0);
-    fn_80006074(lbl_802F27CC);
+    HeapFree(lbl_802F27D0);
+    HeapFree(lbl_802F27CC);
 }
 
 /* NONMATCHING: 95.1%, scheduling: orig interleaves lfs/stfs of the -500/pi2/-pi2/0.6458/0.25 constants into o (f0/f1), C hoists all loads (f0..f4); "game/card/ec%03d.gtx" ref is a dtk symbol-size artifact */
@@ -646,7 +646,7 @@ void fn_80055E0C(u32 kind, Box_80055258 *out)
     }
     fn_800A17C4(o, k + 5000);
     sprintf(buf, "game/card/ec%03d.gtx", k);
-    fn_80017D70(buf, lbl_8020C098 + 0xE58);
+    LoadFile(buf, lbl_8020C098 + 0xE58);
     fn_8004BCEC(lbl_8020C098 + 0xE4C);
     lbl_802F27C8 = id;
   }
@@ -722,7 +722,7 @@ void fn_80055898(void) {
     fn_80080960((Color_80055258){0, 0, 0, 0}, 0, lbl_802F3FC4);
     lbl_80211B80[0] = 0x10;
     while (lbl_80211B80[0] == 0x10) {
-        fn_80005BA4();
+        UpdatePads();
         fn_8007FF00();
         fn_80080D94(5, lbl_802F3FC8, lbl_802F3FCC);
         fn_80023448();

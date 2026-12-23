@@ -1,7 +1,7 @@
 #include "types.h"
 
 extern u8 lbl_80162FC0[];
-extern void fn_80006074(void *);
+extern void HeapFree(void *);
 extern u8 lbl_80211C18[];
 extern u8 *fn_80074518(void *);
 extern s32 fn_80032C80(void *);
@@ -148,6 +148,6 @@ void fn_800166E0(void *arg0) {
 
     v = *(u32 *)arg0;
     if (v != 0U) {
-        fn_80006074((void *)v);
+        HeapFree((void *)v);
     }
 }

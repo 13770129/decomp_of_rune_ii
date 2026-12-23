@@ -12,7 +12,7 @@ extern void GXSetTevSwapModeTable(s32, s32, s32, s32, s32);
 
 extern void fn_800A3AE8(void);
 extern s32 fn_800A3BEC(s32, s32, s32, s32, s32);
-extern s32 lbl_80211BC0[6];
+extern s32 gDisplay[6];
 extern s32 lbl_8028C828[6];
 extern s32 lbl_802F2958;
 extern s32 lbl_802F295C;
@@ -229,10 +229,10 @@ void fn_800A235C(void) {
 }
 
 extern s32 fn_800A25F0(void *, s32);
-extern void fn_80005BA4(void);
+extern void UpdatePads(void);
 extern u16 fn_80006014(s32);
 extern u32 fn_80057698(void);
-extern s32 fn_80017A84(void);
+extern s32 UpdateWhileLoading(void);
 extern void fn_8007FF00(void);
 extern void fn_8007FE34(void);
 extern s32 fn_800A3B4C(void);
@@ -247,7 +247,7 @@ static inline void Fini_800A1CA8(void) {
 }
 
 static inline void Draw_800A1CA8(void) {
-    fn_800A3BEC(lbl_80211BC0[0], lbl_802F295C, lbl_802F2958,
+    fn_800A3BEC(gDisplay[0], lbl_802F295C, lbl_802F2958,
                 lbl_8028C828[0], lbl_8028C828[1]);
     fn_800A3AE8();
 }
@@ -259,12 +259,12 @@ u32 fn_800A2474(void *arg0) {
         return 3;
     }
     for (;;) {
-        fn_80005BA4();
+        UpdatePads();
         r = fn_80006014(0);
         if (fn_80057698() != 0) {
             continue;
         }
-        if (fn_80017A84() != 0) {
+        if (UpdateWhileLoading() != 0) {
             continue;
         }
         fn_8007FF00();
@@ -297,7 +297,7 @@ void fn_800A2568(void) {
 }
 
 void fn_800A25A8(void) {
-    fn_800A3BEC(lbl_80211BC0[0], lbl_802F295C, lbl_802F2958,
+    fn_800A3BEC(gDisplay[0], lbl_802F295C, lbl_802F2958,
                 lbl_8028C828[0], lbl_8028C828[1]);
     fn_800A3AE8();
 }

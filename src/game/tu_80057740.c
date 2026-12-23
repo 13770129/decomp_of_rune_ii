@@ -10,12 +10,12 @@ extern u8 lbl_80211B80[];
 extern u8 lbl_80211C18[];
 s32 lbl_802F27F0;
 
-extern void fn_8009D008(s32, s32, s32);
+extern void StreamPlay(s32, s32, s32);
 extern void fn_80057468(void);
 extern void fn_8000A31C(void);
 extern void fn_80018EAC(void);
 extern void fn_8008F3BC(void);
-extern void fn_80005BA4(void);
+extern void UpdatePads(void);
 extern void fn_8007E7B8(void);
 extern void fn_80098DD8(void);
 extern void fn_800466D8(void);
@@ -28,7 +28,7 @@ extern void fn_80021494(void);
 extern void fn_800906E8(void);
 extern void fn_800210C8(void);
 extern void fn_8008031C(void);
-extern void fn_80081254(void);
+extern void DrawMotionBlur(void);
 extern void fn_80052BA4(void);
 extern void fn_80098DB4(void);
 extern void fn_800093A4(void);
@@ -83,7 +83,7 @@ extern void fn_8008F1C4(void);
 extern u32 fn_8007E578(void);
 extern u32 fn_8007E518(void);
 extern s32 fn_800D6938(s32);
-extern void fn_8009CD48(void);
+extern void StreamStopAll(void);
 extern void GXDrawDone(void);
 extern void VISetBlack(s32);
 extern void VIFlush(void);
@@ -95,7 +95,7 @@ static inline u32 CheckReset_80057740(void) {
     if (fn_8007E578() == 1 || fn_8007E518() == 1) {
         while (fn_800D6938(0) == -1 || fn_800D6938(1) == -1) {
         }
-        fn_8009CD48();
+        StreamStopAll();
         GXDrawDone();
         VISetBlack(1);
         VIFlush();
@@ -123,7 +123,7 @@ s32 fn_80057740(void) {
         flag = t != 0;
     }
     if (lbl_80211B80[2] != 0xC) {
-        fn_8009D008(5, 1, 0x80);
+        StreamPlay(5, 1, 0x80);
     }
     fn_80057468();
     fn_8000A31C();
@@ -134,7 +134,7 @@ s32 fn_80057740(void) {
     *(s32 *)(lbl_80211B80 + 0x3C) = 0;
     do {
         OSStartStopwatch(&lbl_80211B48);
-        fn_80005BA4();
+        UpdatePads();
         fn_8007E7B8();
         fn_80098DD8();
         fn_800466D8();
@@ -152,7 +152,7 @@ s32 fn_80057740(void) {
                 lbl_80211B80[8] = 2;
             }
         }
-        fn_80081254();
+        DrawMotionBlur();
         if (lbl_80211B80[0] != 7) {
             fn_80052BA4();
         }

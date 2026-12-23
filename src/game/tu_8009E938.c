@@ -16,9 +16,9 @@ extern int OSReport(const char *, ...);
 extern void *memset(void *, s32, u32);
 extern void *OSAllocFromHeap(void *, u32);
 extern void *__OSCurrHeap;
-extern u32 fn_8009D378(const char *, const char *, s32, s32);
+extern u32 StreamOpen(const char *, const char *, s32, s32);
 extern s32 sndStreamAllocEx(s32, void *, u32, u32, s32, s32, s32, s32, s32, s32, u32, void *, void *, void *);
-extern void fn_8009D634(void);
+extern void StreamUpdateCallback(void);
 extern u8 lbl_80211B80[];
 extern u16 lbl_80283DC0[0x20];
 typedef struct {
@@ -28,10 +28,10 @@ typedef struct {
 typedef struct {
     u8 unk0;
     u8 pad1[0x64 - 0x1];
-    s32 unk64;
+    s32 sndId;
     u8 pad68[0x70 - 0x68];
-    void *unk70;
-    u32 unk74;
+    void *buf;
+    u32 bufSize;
     Info_8009E938 unk78;
     u8 pad7C[0x90 - 0x7C];
 } Strm_8009E938;
@@ -39,30 +39,30 @@ typedef struct {
 typedef struct {
     Strm_8009E938 s[6];
     s32 unk360;
-    s32 unk364;
-    s32 unk368;
+    s32 intrState;
+    s32 intrDepth;
     s32 unk36C;
 } StrmTbl_8009E938;
 
 typedef struct {
     u8 pad0[0x170];
-    u8 unk170;
+    u8 stereo;
     u8 pad171[0x174 - 0x171];
-    s32 unk174;
-    s32 unk178;
-    s32 unk17C;
+    s32 streamId;
+    s32 left;
+    s32 right;
     s32 unk180;
-    s32 unk184;
+    s32 fadeFrames;
     u8 pad188[0x1A0 - 0x188];
 } Voice_8009E938;
 
-extern Voice_8009E938 lbl_80283E00[0x3B];
-extern StrmTbl_8009E938 lbl_80289DE0;
+extern Voice_8009E938 gStreams[0x3B];
+extern StrmTbl_8009E938 gStreamBuffers;
 extern Scn_8009E938 *lbl_802F24D0;
 s32 lbl_802F291C;
 u8 lbl_802F2914[8];
-u8 lbl_802F2911;
-u8 lbl_802F2910;
+u8 gStreamResumePending;
+u8 gStreamHeaderRead;
 
 static const char lbl_8015D630[0x14] = "stream/c%02dL.dsp";
 static const char lbl_8015D644[0x14] = "stream/c%02dR.dsp";
@@ -100,10 +100,10 @@ static inline u32 first_stream_slot(u32 i, u32 k,
     s = (u16)i + 0x13;
     sprintf(s28, lbl_8015D66C, t);
     sprintf(s48, lbl_8015D680, t);
-    return fn_8009D378(s28, s48, s, 1);
+    return StreamOpen(s28, s48, s, 1);
 }
 
-void fn_8009E938(u8 n)
+void StreamOpenStage(u8 n)
 {
   char s88[0x20];
   char s68[0x20];
@@ -117,17 +117,17 @@ void fn_8009E938(u8 n)
   k = n * 10;
   sprintf(s88, lbl_8015D66C, k);
   sprintf(s68, lbl_8015D680, k);
-  if (fn_8009D378(s88, s68, 5, 1) == 0)
+  if (StreamOpen(s88, s68, 5, 1) == 0)
   {
-    fn_8009D378(lbl_8015D6BC, lbl_8015D6D4, 5, 1);
+    StreamOpen(lbl_8015D6BC, lbl_8015D6D4, 5, 1);
   }
   if (lbl_80211B80[2] != 0x10)
   {
-    fn_8009D378(lbl_8015D6EC, lbl_8015D700, 7, 1);
+    StreamOpen(lbl_8015D6EC, lbl_8015D700, 7, 1);
   }
   else
   {
-    fn_8009D378(lbl_8015D714, lbl_8015D728, 7, 1);
+    StreamOpen(lbl_8015D714, lbl_8015D728, 7, 1);
   }
   for (i = 0; i < 8; i++)
   {
@@ -157,7 +157,7 @@ void fn_8009E938(u8 n)
       sprintf(s8, lbl_8015D658, ((u16) v) + (n * 1000));
       k += 0x1B;
       new_var = k;
-      fn_8009D378(s8, 0, new_var, 0);
+      StreamOpen(s8, 0, new_var, 0);
     }
   }
 
@@ -165,7 +165,7 @@ void fn_8009E938(u8 n)
 
 
 static inline s32 Open_8009E938(Strm_8009E938 *st, void *user) {
-    return sndStreamAllocEx(0xFF, st->unk70, st->unk78.unk0, 0xBB80, 0, 0x40, 0, 0, 0, 0, 0x30001, fn_8009D634,
+    return sndStreamAllocEx(0xFF, st->buf, st->unk78.unk0, 0xBB80, 0, 0x40, 0, 0, 0, 0, 0x30001, StreamUpdateCallback,
                             user, 0);
 }
 
@@ -175,49 +175,49 @@ static inline const char *StrAt(u32 off) {
     return (const char *)lbl_8015D630 + off;
 }
 
-void fn_8009EB40(void)
+void StreamInit(void)
 {
   u32 new_var2;
   char s40[0x20];
   char s20[0x20];
   Strm_8009E938 *p;
   u32 i;
-  memset(&lbl_80289DE0, 0, 0x370);
+  memset(&gStreamBuffers, 0, 0x370);
   for (i = 0; i < 6; i++)
   {
-    p = &lbl_80289DE0.s[i];
+    p = &gStreamBuffers.s[i];
     p->unk0 = 0;
-    lbl_80289DE0.s[i].unk70 = OSAllocFromHeap(__OSCurrHeap, 0x14180);
-    lbl_80289DE0.s[i].unk74 = 0x14180;
-    lbl_80289DE0.s[i].unk78.unk0 = 0x232A0;
-    lbl_80289DE0.s[i].unk64 = Open_8009E938(&lbl_80289DE0.s[i], p);
+    gStreamBuffers.s[i].buf = OSAllocFromHeap(__OSCurrHeap, 0x14180);
+    gStreamBuffers.s[i].bufSize = 0x14180;
+    gStreamBuffers.s[i].unk78.unk0 = 0x232A0;
+    gStreamBuffers.s[i].sndId = Open_8009E938(&gStreamBuffers.s[i], p);
   }
 
-  lbl_80289DE0.unk368 = (lbl_80289DE0.unk360 = (i = 0));
+  gStreamBuffers.intrDepth = (gStreamBuffers.unk360 = (i = 0));
   for (; i < 0x3B; i++)
   {
-    memset(&lbl_80283E00[i], 0, 0x1A0);
-    lbl_80283E00[i].unk170 = 0;
-    lbl_80283E00[i].unk174 = -1;
-    lbl_80283E00[i].unk178 = 0;
-    lbl_80283E00[i].unk17C = 0;
-    lbl_80283E00[i].unk184 = 0;
+    memset(&gStreams[i], 0, 0x1A0);
+    gStreams[i].stereo = 0;
+    gStreams[i].streamId = -1;
+    gStreams[i].left = 0;
+    gStreams[i].right = 0;
+    gStreams[i].fadeFrames = 0;
   }
 
   lbl_802F291C = 0;
-  lbl_802F2911 = 0;
-  fn_8009D378(lbl_8015D6BC, lbl_8015D6D4, 0, 1);
-  fn_8009D378(lbl_8015D73C, lbl_8015D750, 2, 1);
-  fn_8009D378(lbl_8015D764, lbl_8015D778, 3, 1);
-  fn_8009D378(lbl_8015D78C, lbl_8015D7A0, 6, 1);
-  fn_8009D378(lbl_8015D7B4, lbl_8015D7D0, 8, 1);
-  fn_8009D378(lbl_8015D7EC, lbl_8015D800, 1, 1);
+  gStreamResumePending = 0;
+  StreamOpen(lbl_8015D6BC, lbl_8015D6D4, 0, 1);
+  StreamOpen(lbl_8015D73C, lbl_8015D750, 2, 1);
+  StreamOpen(lbl_8015D764, lbl_8015D778, 3, 1);
+  StreamOpen(lbl_8015D78C, lbl_8015D7A0, 6, 1);
+  StreamOpen(lbl_8015D7B4, lbl_8015D7D0, 8, 1);
+  StreamOpen(lbl_8015D7EC, lbl_8015D800, 1, 1);
   for (i = 0; i < 10; i++)
   {
     sprintf(s20, lbl_8015D630, i);
     sprintf(s40, lbl_8015D644, i);
     new_var2 = i + 9;
-    fn_8009D378(s20, s40, new_var2, 1);
+    StreamOpen(s20, s40, new_var2, 1);
   }
 }
 

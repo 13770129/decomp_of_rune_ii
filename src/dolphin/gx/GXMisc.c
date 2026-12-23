@@ -132,13 +132,13 @@ void GXDrawDone(void) {
     GXWaitDrawDone();
 }
 
-void fn_80117780(void) {
+void GXPixModeSync(void) {
     GXFIFO.u8 = 0x61;
     GXFIFO.u32 = gx->peCtrl;
     gx->bpSentNot = 0;
 }
 
-void GXPixModeSync(void) {
+void GXTexModeSync(void) {
     GXFIFO.u8 = 0x61;
     GXFIFO.u32 = 0x63000000;
     gx->bpSentNot = 0;

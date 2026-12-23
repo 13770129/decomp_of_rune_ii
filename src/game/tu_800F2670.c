@@ -656,7 +656,7 @@ extern void fn_800BEC7C(void);
 extern void fn_800BB978(void);
 extern void fn_800F9FD8(void);
 
-extern void fn_8009C994(s32, s32, s32);
+extern void StreamFade(s32, s32, s32);
 extern s32 fn_800F9F34(void);
 
 static inline BOOL Link_800F4118(void) {
@@ -768,7 +768,7 @@ s32 fn_800F4118(u16 a0, u16 a1, s32 a2) {
         break;
     }
     if (*(u16 *)(lbl_802F2B50 + 8) == 0xFFFF) {
-        fn_8009C994(1, 2, 0x14);
+        StreamFade(1, 2, 0x14);
         return 1;
     }
     return 0;

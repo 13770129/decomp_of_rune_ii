@@ -29,8 +29,8 @@ extern BOOL fn_80068CC8(u16 id);
 extern s32 fn_800685D0(u16, s32, s32, s32);
 extern s32 fn_80068E84(u16);
 extern u16 fn_800D5D2C(u16);
-extern void *fn_800060A0(s32);
-extern void fn_80006074(void *);
+extern void *HeapAlloc(s32);
+extern void HeapFree(void *);
 extern s32 fn_8000F190(u8, u16 *);
 extern void fn_8000F434(u8, Slot *);
 extern void fn_8006BD8C(u8, s32);
@@ -254,7 +254,7 @@ static inline s16 Deal_8006F658(u8 p, s32 a1, s32 a2, s32 a3, s16 max, s32 kind)
         return cnt;
     }
     total = fn_8006B7C0(kind);
-    buf = fn_800060A0(total * 2);
+    buf = HeapAlloc(total * 2);
     if (buf == NULL) {
         return 0;
     }
@@ -275,7 +275,7 @@ static inline s16 Deal_8006F658(u8 p, s32 a1, s32 a2, s32 a3, s16 max, s32 kind)
     }
     fn_8006BD8C(p, kind);
     fn_8006BD8C(p, 3);
-    fn_80006074(buf);
+    HeapFree(buf);
     return cnt;
 }
 
@@ -332,7 +332,7 @@ s16 fn_8006FF00(u8 p, s32 a1, s32 a2, s32 a3, s16 max, s32 kind) {
         return 0;
     }
     total = fn_8006B7C0(kind);
-    buf = fn_800060A0(total * 2);
+    buf = HeapAlloc(total * 2);
     if (buf == NULL) {
         return 0;
     }
@@ -354,7 +354,7 @@ s16 fn_8006FF00(u8 p, s32 a1, s32 a2, s32 a3, s16 max, s32 kind) {
             break;
         }
     }
-    fn_80006074(buf);
+    HeapFree(buf);
     return (s16)max;
 }
 
@@ -371,7 +371,7 @@ u16 fn_80070198(u8 p) {
     s32 total;
     s32 k;
 
-    buf = fn_800060A0(fn_8006B7C0(3) * 2);
+    buf = HeapAlloc(fn_8006B7C0(3) * 2);
     if (buf == NULL) {
         r = 0xFFFF;
     } else {
@@ -384,7 +384,7 @@ u16 fn_80070198(u8 p) {
             }
         }
         if (cnt <= 0) {
-            fn_80006074(buf);
+            HeapFree(buf);
             r = 0xFFFF;
         } else {
             if (cnt > 1) {
@@ -447,7 +447,7 @@ u16 fn_80070198(u8 p) {
             }
             fn_8006BD8C(p, 0);
             fn_8006BD8C(p, 3);
-            fn_80006074(buf);
+            HeapFree(buf);
         }
     }
     return r;

@@ -63,7 +63,7 @@ typedef struct {
 } FxTbl_8009A8C4;
 
 extern FxTbl_8009A8C4 lbl_8027E800;
-extern Cnt_8009A6BC *lbl_802F2908;
+extern Cnt_8009A6BC *gSoundIndex;
 extern Sel_8009A6BC lbl_802F28FC;
 extern u8 lbl_80211B80[];
 extern Chan_8009A8C4 lbl_802B95B0[];
@@ -88,7 +88,7 @@ void fn_8009A6BC(void)
     char sp8[0x10];
 
     i = 0;
-    ptr = lbl_802F2908;
+    ptr = gSoundIndex;
     ent = ptr->entries;
     for (; i < ptr->count; i++) {
         switch (ent[i].unk8) {

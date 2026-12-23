@@ -357,9 +357,9 @@ extern u32 lbl_8028A338[16];
 extern Mdl_800A05F8 lbl_8028A378[];
 
 extern void fn_8004BE78(void *);
-extern void fn_80006074(void *);
+extern void HeapFree(void *);
 extern void fn_8004C06C(void *, s32);
-extern void *fn_800060A0(u32);
+extern void *HeapAlloc(u32);
 extern void *fn_8004BEA8(void *);
 
 u32 fn_800A1028(s32 i) {
@@ -383,8 +383,8 @@ static inline void Free_800A05F8(u32 i) {
         for (j = 0; j < e->n; j++) {
             fn_8004BE78(e->arr[j]);
         }
-        fn_80006074(e->arr);
-        fn_80006074(e->data);
+        HeapFree(e->arr);
+        HeapFree(e->data);
         e->data = NULL;
     }
 }
@@ -407,8 +407,8 @@ void fn_800A1124(s32 i) {
         for (j = 0; j < e->n; j++) {
             fn_8004BE78(e->arr[j]);
         }
-        fn_80006074(e->arr);
-        fn_80006074(e->data);
+        HeapFree(e->arr);
+        HeapFree(e->data);
         e->data = NULL;
     }
 }
@@ -419,7 +419,7 @@ void fn_800A11AC(Mdl_800A05F8 *e) {
     for (j = 0; j < e->n; j++) {
         fn_8004BE78(e->arr[j]);
     }
-    fn_80006074(e->arr);
+    HeapFree(e->arr);
 }
 
 void fn_800A120C(Mdl_800A05F8 *e, s32 d) {
@@ -436,7 +436,7 @@ void fn_800A1280(Mdl_800A05F8 *e) {
     u32 j;
 
     e->n = ((u32 *)e->data)[1];
-    e->arr = fn_800060A0(e->n * 4);
+    e->arr = HeapAlloc(e->n * 4);
     for (j = 0; j < e->n; j++, off++) {
         e->arr[j] = fn_8004BEA8(e->data + *off);
     }
@@ -457,7 +457,7 @@ typedef struct {
 
 extern TexCache_800A05F8 lbl_8028B308;
 
-extern void GXPixModeSync(void);
+extern void GXTexModeSync(void);
 extern void GXInitTexCacheRegion(void *, u8, u32, s32, u32, s32);
 extern void *GXSetTexRegionCallback(void *);
 extern void GXInvalidateTexAll(void);
@@ -468,7 +468,7 @@ TexRegion_800A05F8 *fn_800A13D8(void *t, s32 map);
 void fn_800A1310(void) {
     u32 i;
 
-    GXPixModeSync();
+    GXTexModeSync();
     lbl_8028B308.n = 8;
     for (i = 0; i < lbl_8028B308.n; i++) {
         GXInitTexCacheRegion(&lbl_8028B308.regions[i], 0, i << 15, 0, (i << 15) + 0x80000, 0);

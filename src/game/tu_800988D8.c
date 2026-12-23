@@ -85,7 +85,7 @@ typedef struct {
     TblEnt_800988D8 e[1];
 } Tbl_800988D8;
 
-extern Tbl_800988D8 *lbl_802F2904;
+extern Tbl_800988D8 *gSoundSid;
 
 #pragma cplusplus on
 s32 lbl_802F28D8;
@@ -103,23 +103,23 @@ void *fn_80098E28(u32 arg0);
 
 
 extern f32 fn_8000BA48(void *, void *);
-extern void fn_8009C1C0(void);
+extern void StreamUpdateFades(void);
 extern void fn_800CC0E4(void);
 extern void fn_80099680(void);
 extern s32 sndRemoveEmitter(void *);
 extern void OSFreeToHeap(void *, void *);
 extern void *OSAllocFromHeap(void *, u32);
 extern void *__OSCurrHeap;
-extern void fn_8009BC4C(void);
+extern void StreamDuckOrRestore(void);
 extern void fn_80099B78(void);
-extern void fn_8009E938(u8);
+extern void StreamOpenStage(u8);
 extern void fn_80099830(u32, u32, f32, f32);
 extern void fn_800CCA28(void *);
 extern u8 lbl_80211B80[];
 extern void OSSetSoundMode(s32);
 extern void sndOutputMode(s32);
 extern void sndMasterVolume(s32, s32, s32, s32);
-extern void fn_8009CB04(s32, s32);
+extern void StreamSetMasterVolume(s32, s32);
 extern u32 sndFXCheck(u32);
 extern u32 sndCheckEmitter(void *);
 extern u32 sndEmitterVoiceID(void *);
@@ -142,7 +142,7 @@ extern void sndSetHooks(Hooks_800988D8 *);
 extern s32 sndInit(s32, s32, s32, s32, s32, s32);
 extern void sndVolume(s32, s32, s32);
 extern u32 OSGetSoundMode(void);
-extern void fn_8009EB40(void);
+extern void StreamInit(void);
 extern void fn_80099424(void *arg0);
 void fn_8009945C(void);
 void fn_80098C14(void);
@@ -280,14 +280,14 @@ void fn_800990B8(void)
     lbl_802F2810.r = 10;
     fn_80098B94(lbl_802F2810.mode);
     fn_80098A5C(lbl_802F2810.l, lbl_802F2810.r);
-    fn_8009EB40();
+    StreamInit();
 }
 
 
 void fn_80099038(u8 arg0)
 {
     fn_80099B78();
-    fn_8009E938(arg0);
+    StreamOpenStage(arg0);
     if (arg0 >= 0x5A) {
         fn_80099830(0, 1, 22000.0f, 22000.0f);
     } else {
@@ -383,7 +383,7 @@ void fn_80098E00(void *arg0)
 void fn_80098DD8(void)
 {
     fn_80098C14();
-    fn_8009C1C0();
+    StreamUpdateFades();
     fn_800CC0E4();
 }
 
@@ -465,12 +465,12 @@ void fn_80098A5C(u8 a, u8 b)
 
     sndMasterVolume(l, 0, 1, 0);
     sndMasterVolume(r, 0, 0, 1);
-    fn_8009CB04(l, r);
+    StreamSetMasterVolume(l, r);
 }
 
 void fn_80098A0C(s32 arg0)
 {
-    fn_8009BC4C();
+    StreamDuckOrRestore();
     if (arg0 == 0) {
         lbl_802F28E4 = 1;
     } else if (arg0 == 1) {
@@ -488,7 +488,7 @@ s32 fn_80098994(u8 v)
 
 s32 fn_8009894C(u16 id)
 {
-    Tbl_800988D8 *t = lbl_802F2904;
+    Tbl_800988D8 *t = gSoundSid;
     s32 i;
     TblEnt_800988D8 *e = t->e;
 

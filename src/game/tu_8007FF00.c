@@ -31,7 +31,7 @@ typedef struct {
     u8 unk18;
 } Struct80211BC0;
 
-extern s32 lbl_80211BC0[6];
+extern s32 gDisplay[6];
 extern u32 VIGetNextField(void);
 extern void GXSetViewport(f32, f32, f32, f32, f32, f32);
 extern void GXSetViewportJitter(f32, f32, f32, f32, f32, f32, u32);
@@ -39,7 +39,7 @@ extern void GXInvalidateVtxCache(void);
 extern void GXInvalidateTexAll(void);
 
 void fn_8007FF00(void) {
-    Struct80211BC0 *ptr = (Struct80211BC0 *)lbl_80211BC0[0];
+    Struct80211BC0 *ptr = (Struct80211BC0 *)gDisplay[0];
 
     if (ptr->unk18 != 0) {
         GXSetViewportJitter(0.0f, 0.0f, (f32)ptr->unk04,

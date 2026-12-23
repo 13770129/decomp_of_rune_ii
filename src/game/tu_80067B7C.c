@@ -89,7 +89,7 @@ typedef struct Unk3E90 {
     u8 unk8;
 } Unk3E90;
 
-extern struct { UnkBC0 *p; u8 pad[0x10]; } lbl_80211BC0;
+extern struct { UnkBC0 *p; u8 pad[0x10]; } gDisplay;
 extern UnkB80 lbl_80211B80;
 extern Unk3E90 lbl_802C3E90;
 extern Deck lbl_80260E38[2][8];
@@ -557,11 +557,11 @@ CardDB *fn_80068FDC(void) {
 }
 
 u16 fn_80068FE4(void) {
-    return lbl_80211BC0.p->unk8;
+    return gDisplay.p->unk8;
 }
 
 u16 fn_80068FF8(void) {
-    return lbl_80211BC0.p->unk4;
+    return gDisplay.p->unk4;
 }
 
 u8 fn_8006900C(void) {

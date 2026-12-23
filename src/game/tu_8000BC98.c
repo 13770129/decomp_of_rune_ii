@@ -729,7 +729,7 @@ Obj_8000DF50 *fn_8000D238(s32 mode)
 
 
 
-extern s32 fn_80056AB4(void);
+extern s32 CheckDiscError(void);
 
 void fn_8000D588(void) {
     f32 a[3][4];
@@ -751,7 +751,7 @@ view:
     return;
 run:
     fn_8000D95C(*(Src_8000D95C **)(lbl_802F24C0 + 0x10), *(u16 *)(lbl_802F24C0 + 6), *(f32 *)(lbl_802F24C0 + 8));
-    if (lbl_802F24C0[1] == 0 && fn_80056AB4() == 0) {
+    if (lbl_802F24C0[1] == 0 && CheckDiscError() == 0) {
         *(f32 *)(lbl_802F24C0 + 8) += *(f32 *)(lbl_80211B80 + 0x38);
     }
     if (*(f32 *)(lbl_802F24C0 + 8) >= *(f32 *)(lbl_802F24C0 + 0xC)) {

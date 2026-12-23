@@ -2,9 +2,9 @@
 
 extern void *memset(void *, int, unsigned long);
 extern BOOL DVDChangeDir(const char *dirname);
-extern void fn_80017D70(const char *path, void *arg1);
+extern void LoadFile(const char *path, void *arg1);
 extern void fn_8006E498(void);
-extern u8 *fn_800060A0(u32);
+extern u8 *HeapAlloc(u32);
 extern void *fn_80005FB8(s32);
 
 extern void fn_800B3F48(void);
@@ -315,7 +315,7 @@ void fn_80060FE8(void) {
     for (k = 0; k < 0x14; k++) {
         max2 = max < sz[k] ? sz[k] : max;
     }
-    lbl_8025FC08.unkA8 = (Desc *)fn_800060A0(max + max2);
+    lbl_8025FC08.unkA8 = (Desc *)HeapAlloc(max + max2);
     lbl_8025FC08.unkAC = (u32)lbl_8025FC08.unkA8 + max;
 }
 
@@ -583,7 +583,7 @@ void fn_80061B18(void) {
     DVDChangeDir(lbl_8015D2B4);
     fn_8006E498();
     memset(&lbl_8025FC08, 0, 0x200);
-    fn_80017D70(lbl_8015D2A8, &hdr);
+    LoadFile(lbl_8015D2A8, &hdr);
     SetHdr(hdr);
     fn_80060FE8();
     fn_80061224();

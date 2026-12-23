@@ -22,7 +22,7 @@ typedef struct {
 
 extern Struct_80267E40 lbl_80267E40;
 extern Struct_80267E58 lbl_80267E58[];
-extern void fn_80006074(void *);
+extern void HeapFree(void *);
 extern u8 lbl_80211B80[0x40];
 extern void fn_8000FE78(s32);
 extern void fn_80060A2C(s32, s32);
@@ -42,7 +42,7 @@ typedef struct {
 extern Struct_8026809C lbl_8026809C;
 extern u32 fn_8001EB38(void);
 extern void fn_80022E3C(void);
-extern void fn_80117780(void);
+extern void GXPixModeSync(void);
 extern void GXSetTexCopySrc(u16 left, u16 top, u16 width, u16 height);
 extern void GXSetTexCopyDst(u16 width, u16 height, s32 format, u8 useMIPmap);
 extern void GXCopyTex(void *dst, u8 clear);
@@ -68,7 +68,7 @@ typedef struct {
 } Struct_80267D88;
 
 extern Struct_802F2750 *lbl_802F2750;
-extern Struct_80267D88 lbl_80267D88;
+extern Struct_80267D88 gMotionBlur;
 
 
 typedef struct {
@@ -279,7 +279,7 @@ BOOL fn_8008077C(void) {
     return EqU8(2, lbl_80267E40.unk0);
 }
 
-extern void fn_8009C810(u8, u32);
+extern void StreamFadeAll(u8, u32);
 
 inline static void FadeOut(Color c, s32 m, f32 t)
 {
@@ -307,7 +307,7 @@ void fn_800807A0(s32 sel) {
             FadeOut((Color){0, 0, 0, 0}, 6, 1.0f);
             break;
         }
-        fn_8009C810(2, 0x14);
+        StreamFadeAll(2, 0x14);
     }
 }
 
@@ -392,7 +392,7 @@ void fn_800809D8(s16 x0, s16 y0, s16 x1, s16 y1, s32 *col) {
 }
 
 void fn_80080B80(s32 arg0) {
-    fn_80006074(lbl_80267E58[arg0].unk0);
+    HeapFree(lbl_80267E58[arg0].unk0);
     lbl_80267E58[arg0].unk0 = 0;
 }
 
@@ -419,7 +419,7 @@ typedef struct {
     u8 pad28[4];
 } TexEnt;
 
-extern void fn_80017D70(void *, TexEnt *);
+extern void LoadFile(void *, TexEnt *);
 extern void GXInitTexObj(void *, void *, u16, u16, s32, s32, s32, u8);
 extern void GXInitTexObjLOD(void *, s32, s32, f32, f32, f32, s32, s32, s32);
 
@@ -427,7 +427,7 @@ void fn_80080BC8(void *arg0, s32 idx) {
     TexHdr *t;
     TexEnt *e = &((TexEnt *)lbl_80267E58)[idx];
 
-    fn_80017D70(arg0, e);
+    LoadFile(arg0, e);
     t = e->unk0;
     if (t != NULL) {
         e->unk24 = (u32)t->w >> 1;
@@ -495,7 +495,7 @@ void fn_80080D94(s32 idx, f32 x, f32 y) {
     Pos2f32Tex2s16(x - e->unk24, y + e->unk26, 0, 1);
 }
 
-void fn_80081064(void *arg0, s32 *arg1) {
+void DrawMotionBlurFrame(void *arg0, s32 *arg1) {
     f32 sp14[12];
     Color sp;
 
@@ -548,8 +548,8 @@ void fn_80081064(void *arg0, s32 *arg1) {
 }
 
 
-void fn_80081254(void) {
-    Struct_80267D88 *g = &lbl_80267D88;
+void DrawMotionBlur(void) {
+    Struct_80267D88 *g = &gMotionBlur;
     s32 i;
     s32 n = 0;
     Ent2C *e = &g->e[g->unkB0];
@@ -558,9 +558,9 @@ void fn_80081254(void) {
         GXSetTexCopySrc(0, 0, 0x280, 0x1E0);
         GXSetTexCopyDst(0x140, 0xF0, 4, 1);
         GXCopyTex(e->unk0, 0);
-        fn_80117780();
+        GXPixModeSync();
         e->unk28 = 1;
-        for (i = g->unkB0 - 1, e = &lbl_80267D88.e[g->unkB0 - 1]; i >= 0; i--, e--) {
+        for (i = g->unkB0 - 1, e = &gMotionBlur.e[g->unkB0 - 1]; i >= 0; i--, e--) {
             if (e->unk28 != 0) {
                 s32 c[2];
                 if (n >= g->unkB4) {
@@ -568,11 +568,11 @@ void fn_80081254(void) {
                 }
                 c[0] = lbl_802F4480;
                 c[1] = lbl_802F4480;
-                fn_80081064(e, &c[1]);
+                DrawMotionBlurFrame(e, &c[1]);
                 n++;
             }
         }
-        for (i = 3, e = &lbl_80267D88.e[3]; i > g->unkB0; i--, e--) {
+        for (i = 3, e = &gMotionBlur.e[3]; i > g->unkB0; i--, e--) {
             if (e->unk28 != 0) {
                 s32 c[2];
                 if (n >= g->unkB4) {
@@ -580,7 +580,7 @@ void fn_80081254(void) {
                 }
                 c[0] = lbl_802F4484;
                 c[1] = lbl_802F4484;
-                fn_80081064(e, &c[1]);
+                DrawMotionBlurFrame(e, &c[1]);
                 n++;
             }
         }
@@ -590,7 +590,7 @@ void fn_80081254(void) {
             g->unkB0 = 0;
         }
         if (g->unkB4 < 3 && --g->unkB4 == 0) {
-            for (i = 0, e = lbl_80267D88.e; i < 4; i++, e++) {
+            for (i = 0, e = gMotionBlur.e; i < 4; i++, e++) {
                 e->unk28 = 0;
             }
         }
@@ -600,9 +600,9 @@ void fn_80081254(void) {
 void fn_80081418(s32 arg0) {
     if (lbl_802F2750->unk311 != 0) {
         if (arg0 != 0) {
-            lbl_80267D88.unkB4 = 3;
+            gMotionBlur.unkB4 = 3;
         } else {
-            lbl_80267D88.unkB4 = 2;
+            gMotionBlur.unkB4 = 2;
         }
     }
 }
@@ -618,7 +618,7 @@ void fn_80081458(void) {
         GXSetTexCopySrc(0, 0, 0x280, 0x1E0);
         GXSetTexCopyDst(0x280, 0x1E0, 4, 0);
         GXCopyTex(lbl_8026809C.unk0, 1);
-        fn_80117780();
+        GXPixModeSync();
         lbl_8026809C.unk28 = 1;
     }
 }
@@ -694,7 +694,7 @@ typedef struct {
 extern Ent18 lbl_80267F8C[4];
 extern TexEnt lbl_80267FEC[4];
 extern u32 GXGetTexBufferSize(u16, u16, u32, u8, u8);
-extern void *fn_800060A0(u32);
+extern void *HeapAlloc(u32);
 extern Res *fn_8004C1AC(u16);
 
 extern double sin(double);
@@ -843,17 +843,17 @@ void fn_800816E8(s8 n)
 void fn_80081AF4(void) {
     s32 i;
 
-    fn_80006074(lbl_8026809C.unk0);
+    HeapFree(lbl_8026809C.unk0);
     if (lbl_802F2750->unk311 != 0) {
         for (i = 0; i < 4; i++) {
-            fn_80006074(lbl_80267D88.e[i].unk0);
+            HeapFree(gMotionBlur.e[i].unk0);
         }
     }
 }
 
 extern void fn_8008200C(void);
 extern void fn_800466D8(void);
-extern void fn_80017A84(void);
+extern void UpdateWhileLoading(void);
 
 
 typedef struct {
@@ -897,10 +897,10 @@ TexEnt lbl_80267FEC[4];
 Ent18 lbl_80267F8C[4];
 Struct_80267E58 lbl_80267E58[7];
 Struct_80267E40 lbl_80267E40;
-Struct_80267D88 lbl_80267D88;
+Struct_80267D88 gMotionBlur;
 
 void fn_8008031C_bss(void) {
-    lbl_80267D88.unkB0 = 0;
+    gMotionBlur.unkB0 = 0;
     lbl_80267E40.unk0 = 0;
     lbl_80267E58[0].unk0 = 0;
     lbl_80267F8C[0].on = 0;
@@ -911,7 +911,7 @@ void fn_8008031C_bss(void) {
 void fn_80081B60(void) {
     s32 i;
 
-    lbl_8026809C.unk0 = fn_800060A0(GXGetTexBufferSize(0x280, 0x1E0, 4, 0, 0));
+    lbl_8026809C.unk0 = HeapAlloc(GXGetTexBufferSize(0x280, 0x1E0, 4, 0, 0));
     GXInitTexObj(lbl_8026809C.tex, lbl_8026809C.unk0, 0x280, 0x1E0, 4, 0, 0, 0);
     lbl_8026809C.unk26 = 0x1E0;
     lbl_8026809C.unk24 = 0x280;
@@ -961,15 +961,15 @@ void fn_80081B60(void) {
     }
     if (lbl_802F2750->unk311 != 0) {
         for (i = 0; i < 4; i++) {
-            lbl_80267D88.e[i].unk0 = fn_800060A0(GXGetTexBufferSize(0x140, 0xF0, 4, 0, 0));
-            GXInitTexObj(lbl_80267D88.e[i].tex, lbl_80267D88.e[i].unk0, 0x140, 0xF0, 4, 0, 0, 0);
-            lbl_80267D88.e[i].unk26 = 0xF0;
-            lbl_80267D88.e[i].unk24 = 0x140;
-            lbl_80267D88.e[i].unk28 = 0;
+            gMotionBlur.e[i].unk0 = HeapAlloc(GXGetTexBufferSize(0x140, 0xF0, 4, 0, 0));
+            GXInitTexObj(gMotionBlur.e[i].tex, gMotionBlur.e[i].unk0, 0x140, 0xF0, 4, 0, 0, 0);
+            gMotionBlur.e[i].unk26 = 0xF0;
+            gMotionBlur.e[i].unk24 = 0x140;
+            gMotionBlur.e[i].unk28 = 0;
         }
     }
-    lbl_80267D88.unkB0 = 0;
-    lbl_80267D88.unkB4 = 0;
+    gMotionBlur.unkB0 = 0;
+    gMotionBlur.unkB4 = 0;
 }
 
 extern u8 lbl_80211C18[];
@@ -1005,7 +1005,7 @@ void fn_80081DD0(void) {
                 }
             }
         }
-        fn_80006074(lbl_802F2870);
+        HeapFree(lbl_802F2870);
         lbl_802F2870 = NULL;
     }
 }
@@ -1038,7 +1038,7 @@ s32 fn_80081FA8(void) {
             r = 0;
         }
         fn_800466D8();
-        fn_80017A84();
+        UpdateWhileLoading();
     } while ((s32)*(u8 *)&lbl_80268258.unk8 == 1);
     return r;
 }

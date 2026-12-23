@@ -40,7 +40,7 @@ extern List_8002BBE0 lbl_801A3FB0;
 extern u8 *fn_80032C80(void *);
 extern void *memset(void *, s32, u32);
 extern u32 fn_80092440(void *, s16 *);
-extern void *fn_800060A0(s32);
+extern void *HeapAlloc(s32);
 extern u8 *fn_800163DC(void *);
 
 void fn_8002BBE0(void *arg0) {
@@ -120,7 +120,7 @@ void fn_8002BD98(void) {
     if (l->data != NULL) {
         p = (u32 *)(l->data + 8);
         l->cnt = ((u32 *)l->data)[1];
-        lbl_801A3FB0.tbl = fn_800060A0(l->cnt * 4);
+        lbl_801A3FB0.tbl = HeapAlloc(l->cnt * 4);
         for (i = 0; i < lbl_801A3FB0.cnt; i++, p++) {
             lbl_801A3FB0.tbl[i] = l->data + *p;
         }

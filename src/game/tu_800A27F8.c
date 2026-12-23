@@ -107,7 +107,7 @@ u32 fn_800A2DA0(s16 *left, s16 *right, u32 sample, s32 *reason);
 extern BOOL DVDOpen(char *, void *);
 extern s32 strcmp(const char *, const char *);
 extern s32 DVDReadAsyncPrio(void *, void *, s32, s32, void (*)(s32), s32);
-extern void fn_80017A84(void);
+extern void UpdateWhileLoading(void);
 extern void fn_800A4E74(s32);
 extern s32 fn_800A57F8(s32, void *);
 extern s32 fn_800A1BD4(s32, void *);
@@ -681,7 +681,7 @@ static inline s32 ReadSync_800A27F8(void *buf, s32 len, s32 off) {
     }
     lbl_802F2978 = 0;
     while (lbl_802F2978 == 0) {
-        fn_80017A84();
+        UpdateWhileLoading();
     }
     return 1;
 }

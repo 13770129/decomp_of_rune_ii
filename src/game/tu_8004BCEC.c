@@ -37,7 +37,7 @@ extern void GXInitTlutObj(void *, void *, s32, u16);
 extern void GXInitTexObjCI(void *, void *, u16, u16, s32, s32, s32, u8, u32);
 extern void GXInitTexObj(void *, void *, u16, u16, s32, s32, s32, u8);
 extern void GXInitTexObjLOD(void *, s32, s32, f32, f32, f32, s32, s32, s32);
-extern void *fn_800060A0(u32);
+extern void *HeapAlloc(u32);
 
 extern Tex *lbl_801BD098[0x10000];
 extern Tex lbl_801FD098[0x400];
@@ -176,7 +176,7 @@ void fn_8004C2C8(List *l) {
     if (l->data != NULL) {
         p = (u32 *)(l->data + 8);
         l->cnt = ((u32 *)l->data)[1];
-        l->tbl = fn_800060A0(l->cnt * 4);
+        l->tbl = HeapAlloc(l->cnt * 4);
         for (i = 0; i < l->cnt; i++, p++) {
             l->tbl[i] = l->data + *p;
         }

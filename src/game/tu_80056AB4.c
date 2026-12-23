@@ -28,7 +28,7 @@ extern s32 lbl_802F27C0;
 extern u32 fn_8007E578();
 extern u32 fn_8007E518();
 extern s32 fn_800D6938();
-extern void fn_8009CD48(void);
+extern void StreamStopAll(void);
 extern void GXDrawDone(void);
 extern void VISetBlack(BOOL);
 extern void VIFlush(void);
@@ -52,10 +52,10 @@ extern void fn_80058F78(Ent_8023EC78 *, s32);
 extern void fn_80047928(s32, u32, u16, s32);
 extern void *memcpy(void *, const void *, u32);
 extern void DCStoreRange(void *, u32);
-extern u32 fn_800060A0(u32);
-extern void fn_80006074(u32);
+extern u32 HeapAlloc(u32);
+extern void HeapFree(u32);
 
-s32 fn_80056AB4(void) {
+s32 CheckDiscError(void) {
     s32 status;
 
     status = DVDGetDriveStatus();
@@ -229,7 +229,7 @@ void fn_80056F50(void) {
 
     for (i = 0; i < 10; i++, p++) {
         if (p->addr != 0) {
-            fn_80006074(p->addr);
+            HeapFree(p->addr);
             p->addr = 0;
         }
     }
@@ -433,7 +433,7 @@ void fn_80057468(void) {
 
         for (; i < 10; i++, p++) {
             p->used = 0;
-            p->addr = fn_800060A0(p->size);
+            p->addr = HeapAlloc(p->size);
         }
     }
 }
@@ -443,7 +443,7 @@ void fn_80057468(void) {
 s32 fn_80057698(void) {
     if (fn_8007E578() == 1U || fn_8007E518() == 1U) {
         do { } while (fn_800D6938(0) == -1 || fn_800D6938(1) == -1);
-        fn_8009CD48();
+        StreamStopAll();
         GXDrawDone();
         VISetBlack(TRUE);
         VIFlush();

@@ -140,7 +140,7 @@ extern void fn_8000AEBC(u8 *, s32);
 extern void fn_800BF72C(s32, s32);
 extern void fn_800BF204(void *, s32);
 extern void fn_800BB4AC(void *);
-extern void fn_8009D008(s32, s32, s32);
+extern void StreamPlay(s32, s32, s32);
 extern u8 *fn_80074518(void *);
 
 /* never called; stripped at link. Sets the .bss first-use order (buffer, picks, state). */
@@ -241,7 +241,7 @@ skip:
 
   fn_800C9C38_pos_st(s);
 
-  fn_8009D008(8, 0, 0x80);
+  StreamPlay(8, 0, 0x80);
   lbl_80211B80[0xA] = 8;
   one = 1;
   lbl_802F24C0[1] = one;

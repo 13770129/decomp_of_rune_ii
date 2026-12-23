@@ -288,7 +288,7 @@ extern s32 fn_800BEBC8(void);
 extern void fn_800BE894(s32, s32, s32, s32);
 extern void fn_8006077C(s32, s32, s32, s32);
 extern s32 fn_80060614(void);
-extern void fn_8009C994(s32, s32, s32);
+extern void StreamFade(s32, s32, s32);
 extern void fn_8009ADF0(void);
 extern void fn_800466D8(void);
 extern s32 fn_80047974(s32);
@@ -324,7 +324,7 @@ extern int rand(void);
 extern void fn_80017C10(char *, s32);
 extern void fn_800BB4AC(Vec *);
 extern void fn_80098A5C(s32, s32);
-extern void fn_8009D008(s32, s32, s32);
+extern void StreamPlay(s32, s32, s32);
 extern s32 fn_8007E3EC(s32, s32);
 extern void fn_8007E428(s32, s32);
 extern f32 fn_8000BBF8(f32, f32);
@@ -551,7 +551,7 @@ void fn_800AEA7C(void)
   }
 
   fn_80098A5C(lbl_802F2810.unk1, lbl_802F2810.unk2);
-  fn_8009D008(0, 1, 0x80);
+  StreamPlay(0, 1, 0x80);
   if ((fn_8007E3EC(0x18, 0x17) != 0) && (fn_8007E3EC(0x18, 0x18) == 0))
   {
     lbl_8028FE40.unk0 = 0xC;
@@ -1395,7 +1395,7 @@ void fn_800AB450(void)
         if (fn_800BEBC8() == 0)
         {
           lbl_8028FE40.unk0 = 3;
-          fn_8009C994(0, 2, 0x14);
+          StreamFade(0, 2, 0x14);
           fn_8009ADF0();
         }
         else
@@ -1862,18 +1862,18 @@ u16 fn_800AA6CC(void) {
 
 void fn_800AA68C(void) {
     lbl_8028FE40.unk0 = 3;
-    fn_8009C994(0, 2, 0x14);
+    StreamFade(0, 2, 0x14);
     fn_8009ADF0();
 }
 
 void fn_800AA64C(void) {
     lbl_8028FE40.unk0 = 4;
-    fn_8009C994(0, 2, 0x14);
+    StreamFade(0, 2, 0x14);
     fn_8009ADF0();
 }
 
 void fn_800AA60C(void) {
     lbl_8028FE40.unk0 = 0xB;
-    fn_8009C994(0, 2, 0x14);
+    StreamFade(0, 2, 0x14);
     fn_8009ADF0();
 }

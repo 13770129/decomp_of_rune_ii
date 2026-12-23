@@ -33,7 +33,7 @@ extern void fn_80067940(s32);
 extern void fn_80070D34(void);
 extern void fn_80099A6C(s32);
 extern void fn_8009AB70(s32, s32, s32, s32);
-extern void fn_8009C994(s32, s32, s32);
+extern void StreamFade(s32, s32, s32);
 
 void fn_800A58D0(void) {
     Menu_800A58D0 *g;
@@ -90,7 +90,7 @@ void fn_800A58D0(void) {
                 fn_8009AB70(0x27, 0x5A, 0x3F, 0);
                 g->unk1 = 7;
                 lbl_8028F970.unk5 = 1;
-                fn_8009C994(2, 2, 0x14);
+                StreamFade(2, 2, 0x14);
                 fn_80099A6C(0);
                 break;
             case 1:
@@ -105,7 +105,7 @@ void fn_800A58D0(void) {
                 } else {
                     g->unk1 = 7;
                     lbl_8028F970.unk5 = 3;
-                    fn_8009C994(2, 2, 0x14);
+                    StreamFade(2, 2, 0x14);
                     fn_80099A6C(0);
                     fn_8009AB70(0x27, 0x5A, 0x3F, 0);
                 }
@@ -125,7 +125,7 @@ void fn_800A58D0(void) {
                 lbl_8028F970.unkC = 0;
                 g->unk1 = 7;
                 lbl_8028F970.unk5 = 2;
-                fn_8009C994(2, 2, 0x14);
+                StreamFade(2, 2, 0x14);
                 fn_80099A6C(0);
             } else {
                 g->unk1 = 4;

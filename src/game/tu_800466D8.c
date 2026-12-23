@@ -29,7 +29,7 @@ typedef struct {
 extern s32 DVDOpen(char *, DVDFileInfo_800466D8 *);
 extern s32 DVDReadPrio(DVDFileInfo_800466D8 *, void *, s32, s32, s32);
 extern void OSPanic(const char *, s32, const char *, ...);
-extern void *fn_800060A0(u32);
+extern void *HeapAlloc(u32);
 
 const char lbl_802F3C60[] = "File.c";
 const char lbl_80158CF8[] = "Cannot open file";
@@ -88,7 +88,7 @@ extern void *__OSCurrHeap;
 
 extern s32 DVDFastOpen(s32, DVDFileInfo_800466D8 *);
 extern s32 DVDReadAsyncPrio(DVDFileInfo_800466D8 *, void *, s32, s32, void (*)(s32, s32), s32);
-extern void fn_80006074(void *);
+extern void HeapFree(void *);
 extern u32 fn_80057008(u32);
 extern void fn_80056FB8(u32);
 extern void *OSAllocFromHeap(void *, u32);
@@ -126,12 +126,12 @@ static inline u32 LoadMain_800466D8(void) {
     }
     len = lbl_801BC538.length;
     len = (len + 0x1F) & ~0x1F;
-    *dst = fn_800060A0(len);
+    *dst = HeapAlloc(len);
     lbl_802F2784 = 0;
     if (DVDReadAsyncPrio(&lbl_801BC538, *dst, len, 0, fn_80047990, 2)) {
         return len;
     }
-    fn_80006074(*dst);
+    HeapFree(*dst);
     return 0;
 }
 
@@ -202,12 +202,12 @@ static inline u32 LoadMainFirst_Two(void)
     }
     len = lbl_801BC538.length;
     len = (len + 0x1F) & ~0x1F;
-    *dst = fn_800060A0(len);
+    *dst = HeapAlloc(len);
     lbl_802F2784 = 0;
     if (DVDReadAsyncPrio(&lbl_801BC538, *dst, len, 0, fn_80047990, 2)) {
         return len;
     }
-    fn_80006074(*dst);
+    HeapFree(*dst);
     return 0;
 }
 
@@ -463,7 +463,7 @@ void fn_800479C4(char *name, u8 **out) {
     }
     len = fi.length;
     len = (len + 0x1F) & ~0x1F;
-    *out = fn_800060A0(len);
+    *out = HeapAlloc(len);
     if (DVDReadPrio(&fi, *out, len, 0, 2) < 0) {
         OSPanic(lbl_802F3C60, 0x6C, lbl_80158D0C);
     }

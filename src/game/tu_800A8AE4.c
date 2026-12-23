@@ -63,15 +63,15 @@ typedef struct {
 } Menu_800A8AE4;
 
 extern void *fn_80005FB8(s32);
-extern void fn_80006074(void *);
-extern void *fn_800060A0(u32);
+extern void HeapFree(void *);
+extern void *HeapAlloc(u32);
 extern void *memset(void *, s32, u32);
 extern void fn_80061610(void);
 extern u8 fn_8006903C(void);
 extern void fn_800EFE54(void);
 extern void fn_800EFF68(void);
 extern void DVDChangeDir(const char *);
-extern void fn_80017D70(const char *, void *);
+extern void LoadFile(const char *, void *);
 
 void fn_800AA510(void);
 void fn_800AA460(void);
@@ -302,7 +302,7 @@ void fn_800AA510(void) {
 
     DVDChangeDir(lbl_8015DB54);
     memset(&lbl_8028FA58, 0, 0xE4);
-    fn_80017D70(lbl_8015DB48, &hdr);
+    LoadFile(lbl_8015DB48, &hdr);
     SetHdr_800A8AE4(hdr);
     fn_800A9B00();
     fn_800A9C80();
@@ -318,7 +318,7 @@ void fn_800AA460(void) {
     s32 i;
 
     if (lbl_8028FA58.unk0 != NULL) {
-        fn_80006074(lbl_8028FA58.unk0);
+        HeapFree(lbl_8028FA58.unk0);
         lbl_8028FA58.unk0 = NULL;
     }
     for (i = 0; i < 10; i++) {
@@ -326,7 +326,7 @@ void fn_800AA460(void) {
     }
     m = &lbl_8028FA58;
     if (m->unk2C != NULL) {
-        fn_80006074(m->unk2C);
+        HeapFree(m->unk2C);
         m->unk2C = NULL;
     }
     lbl_8028FA58.unk30 = 0;
@@ -559,7 +559,7 @@ void fn_800A9B00(void) {
     for (k = 0; k < 10; k++) {
         max2 = max < sz[k] ? sz[k] : max;
     }
-    lbl_8028FA58.unk2C = (Desc_800A8AE4 *)fn_800060A0(max + max2);
+    lbl_8028FA58.unk2C = (Desc_800A8AE4 *)HeapAlloc(max + max2);
     lbl_8028FA58.unk30 = (u32)lbl_8028FA58.unk2C + max;
 }
 

@@ -1,6 +1,6 @@
 #include "types.h"
 
-extern void fn_80006074(void *);
+extern void HeapFree(void *);
 
 typedef struct {
     void *unk00;
@@ -92,7 +92,7 @@ typedef struct {
 
 extern u8 lbl_80211B80[];
 extern void *memset(void *, s32, u32);
-extern void *fn_800060A0(s32);
+extern void *HeapAlloc(s32);
 extern void fn_80024A14(Obj_80058C0C *);
 
 void fn_80058C0C(Obj_80058C0C *o, Mdl_80058C0C *m) {
@@ -147,8 +147,8 @@ void fn_80058C0C(Obj_80058C0C *o, Mdl_80058C0C *m) {
                 break;
             }
         }
-        o->unk44 = fn_800060A0(t->unk4 * 0x30);
-        o->unk40 = fn_800060A0(t->unk4 * 0x2C);
+        o->unk44 = HeapAlloc(t->unk4 * 0x30);
+        o->unk40 = HeapAlloc(t->unk4 * 0x2C);
         o->unk40->x = 0.0f;
         o->unk40->y = 0.0f;
         o->unk40->z = 0.0f;
@@ -160,7 +160,7 @@ void fn_80058C0C(Obj_80058C0C *o, Mdl_80058C0C *m) {
         o->unk54 = 0.0f;
         o->unk5C = (s32)t->unk6;
     } else {
-        o->unk44 = fn_800060A0(*(u32 *)(m->unkC + 8) * 0x30);
+        o->unk44 = HeapAlloc(*(u32 *)(m->unkC + 8) * 0x30);
         o->unk40 = NULL;
         o->unk48 = 0;
     }
@@ -175,7 +175,7 @@ void fn_80058E70(void) {
 
     for (i = 0; i < 0x34D; i++, e++) {
         if (e->unk18 != NULL) {
-            fn_80006074(e->unk18);
+            HeapFree(e->unk18);
         }
         e->unk18 = NULL;
         e->unk00 = NULL;
@@ -187,16 +187,16 @@ void fn_80058EDC(s32 arg0) {
 
     self = &lbl_8023EC78[arg0];
     if (self->unk18 != NULL) {
-        fn_80006074(self->unk18);
+        HeapFree(self->unk18);
     }
     self->unk18 = NULL;
-    fn_80006074(self->unk00);
+    HeapFree(self->unk00);
     self->unk00 = NULL;
 }
 
 void fn_80058F38(Tu80058F38 *self) {
     if (self->unk18 != NULL) {
-        fn_80006074(self->unk18);
+        HeapFree(self->unk18);
     }
     self->unk18 = NULL;
 }
@@ -261,7 +261,7 @@ extern void fn_8004BADC(u32);
 extern void fn_80050C34(u32);
 extern void fn_8004B2F0(u32);
 extern u32 *fn_80067E80(s32, u16);
-extern void *fn_800060A0(s32);
+extern void *HeapAlloc(s32);
 
 void fn_80059078(Mdl_80058F78 *e) {
     Hdr_80059078 *h = (Hdr_80059078 *)e->unk0;
@@ -322,7 +322,7 @@ void fn_80059078(Mdl_80058F78 *e) {
         e->unk20 = 0;
     }
     if (e->unkA != 0) {
-        e->unk18 = fn_800060A0(e->unkA * 4);
+        e->unk18 = HeapAlloc(e->unkA * 4);
         for (i = 0; i < e->unkA; i++) {
             if (h->unk1C[i] != 0) {
                 e->unk18[i] = e->unk0 + h->unk1C[i];

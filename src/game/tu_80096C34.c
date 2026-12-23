@@ -75,8 +75,8 @@ typedef struct Obj_80096C34 {
 } Obj_80096C34;
 
 extern void *fn_80005FB8(s32);
-extern void fn_80006074(void *);
-extern void *fn_800060A0(u32);
+extern void HeapFree(void *);
+extern void *HeapAlloc(u32);
 extern void *memset(void *, s32, u32);
 extern u32 GXGetTexBufferSize(u16, u16, u32, u8, u8);
 extern void GXInitTexObj(void *, void *, u16, u16, s32, s32, s32, u8);
@@ -219,7 +219,7 @@ extern void fn_80020338(void *);
 extern void GXSetTexCopySrc(u16, u16, u16, u16);
 extern void GXSetTexCopyDst(u16, u16, s32, u8);
 extern void GXCopyTex(void *, u8);
-extern void fn_80117780(void);
+extern void GXPixModeSync(void);
 void fn_8009700C(Unit110_80096C34 *o, void *eye, u32 mode);
 
 
@@ -311,7 +311,7 @@ void fn_80097F78(void);
 
 
 extern void DVDChangeDir(const char *);
-extern void fn_80017D70(const char *, void *);
+extern void LoadFile(const char *, void *);
 extern u32 fn_800EB774(void);
 extern u32 fn_800E4BE8(void);
 extern u32 fn_800ED16C(void);
@@ -548,7 +548,7 @@ void fn_80098028(void) {
 
     DVDChangeDir(lbl_8015D5DC);
     memset(&lbl_8027E768, 0, 0x94);
-    fn_80017D70(lbl_8015D5D0, &hdr);
+    LoadFile(lbl_8015D5D0, &hdr);
     SetHdr_80096C34(hdr);
     max = 0;
     sz[0] = (fn_800EB774() + 0x1F) & ~0x1F;
@@ -574,7 +574,7 @@ void fn_80098028(void) {
             max2 = sz[k];
         }
     }
-    lbl_8027E768.unk1C = (Desc_80096C34 *)fn_800060A0(max + max2);
+    lbl_8027E768.unk1C = (Desc_80096C34 *)HeapAlloc(max + max2);
     lbl_8027E768.unk20 = (u32)lbl_8027E768.unk1C + max;
     lbl_8027E768.fnI[0] = fn_800EB9E4;
     lbl_8027E768.fnA[0] = fn_800EB94C;
@@ -611,7 +611,7 @@ void fn_80097F78(void) {
     s32 i;
 
     if (lbl_8027E768.unk0 != NULL) {
-        fn_80006074(lbl_8027E768.unk0);
+        HeapFree(lbl_8027E768.unk0);
         lbl_8027E768.unk0 = NULL;
     }
     for (i = 0; i < 6; i++) {
@@ -619,7 +619,7 @@ void fn_80097F78(void) {
     }
     m = &lbl_8027E768;
     if (m->unk1C != NULL) {
-        fn_80006074(m->unk1C);
+        HeapFree(m->unk1C);
         m->unk1C = NULL;
     }
     lbl_8027E768.unk20 = 0;
@@ -761,7 +761,7 @@ void fn_80097934(void) {
 
     for (i = 0; i < 24; i++, t++) {
         t->unk0 = 0;
-        t->unk4 = fn_800060A0(size);
+        t->unk4 = HeapAlloc(size);
         GXInitTexObj(t->tex, t->unk4, 0x100, 0x100, 1, 0, 0, 0);
         GXInitTexObjUserData(t->tex, i + 0x9C40);
     }
@@ -772,7 +772,7 @@ void fn_800978DC(void) {
     u32 i;
 
     for (i = 0; i < 24; i++, t++) {
-        fn_80006074(t->unk4);
+        HeapFree(t->unk4);
     }
 }
 
@@ -912,7 +912,7 @@ void fn_8009700C(Unit110_80096C34 *o, void *eye, u32 mode)
     GXSetTexCopySrc(0, 0, 0x100, 0x100);
     GXSetTexCopyDst(0x100, 0x100, 0x28, 0);
     GXCopyTex(t->unk4, 1);
-    fn_80117780();
+    GXPixModeSync();
   }
 }
 

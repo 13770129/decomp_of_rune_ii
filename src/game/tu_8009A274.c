@@ -28,16 +28,16 @@ typedef struct {
 
 extern void fn_80047928(s32, void*, u16, s32);
 extern s32 fn_801280D4(void*);
-extern u8 lbl_802832C8[];
+extern u8 gSoundFileEntries[];
 extern Item_8027E800 lbl_8027E800[];
-extern Cnt_8009A274* lbl_802F2908;
+extern Cnt_8009A274* gSoundIndex;
 
 static inline void Call_8009A274(s32 id, s32 idx, u16 unk0) {
-    fn_80047928(id, ((Pair_8009A274 *)lbl_802832C8)[idx].unk0, unk0, 0);
+    fn_80047928(id, ((Pair_8009A274 *)gSoundFileEntries)[idx].unk0, unk0, 0);
 }
 
 static inline void CallOff_8009A274(s32 id, s32 idx, u16 unk0) {
-    fn_80047928(id, *(void **)(lbl_802832C8 + idx * 8 + 4), unk0, 0);
+    fn_80047928(id, *(void **)(gSoundFileEntries + idx * 8 + 4), unk0, 0);
 }
 
 
@@ -50,7 +50,7 @@ void fn_8009A274(void)
     u16 v;
     u16 ret;
 
-    ptr = lbl_802F2908;
+    ptr = gSoundIndex;
     ent = ptr->entries;
     for (i = 0; i < ptr->count; i++, ent++) {
         switch (ent->unk8) {
@@ -79,15 +79,15 @@ void fn_8009A274(void)
     }
 }
 
-extern void fn_80017D70(const char *, void *);
+extern void LoadFile(const char *, void *);
 extern s32 DVDChangeDir(char *);
 extern s32 DVDConvertPathToEntrynum(char *);
 extern char *strcpy(char *, const char *);
 extern char *strcat(char *, const char *);
 extern u16 lbl_802F28FC[4];
-extern void* lbl_802F2904;
+extern void* gSoundSid;
 
-void fn_8009A3E8(void)
+void SoundLoadIndex(void)
 {
     char pps[5] = ".pps";
     char sam[5] = ".sam";
@@ -106,10 +106,10 @@ void fn_8009A3E8(void)
     u16 id;
 
     k = 0;
-    fn_80017D70("sound/main.hjd", &lbl_802F2908);
-    fn_80017D70("sound/main.sid", &lbl_802F2904);
+    LoadFile("sound/main.hjd", &gSoundIndex);
+    LoadFile("sound/main.sid", &gSoundSid);
     DVDChangeDir("sound");
-    ptr = lbl_802F2908;
+    ptr = gSoundIndex;
     ents = ptr->entries;
     for (i = 0; i < ptr->count; i++) {
         switch (ents[i].unk8) {
@@ -131,18 +131,18 @@ void fn_8009A3E8(void)
         strcpy(path, (char*)j);
         strcpy(base, path);
         strcat(path, ".pps");
-        *(void**)(lbl_802832C8 + (j = i * 8)) = (void*)DVDConvertPathToEntrynum(path);
+        *(void**)(gSoundFileEntries + (j = i * 8)) = (void*)DVDConvertPathToEntrynum(path);
         memset(path, 0, 0x20);
         strcpy(path, base);
         strcat(path, ".sam");
-        ((Pair_8009A274*)(lbl_802832C8 + j))->unk4 = (void*)DVDConvertPathToEntrynum(path);
+        ((Pair_8009A274*)(gSoundFileEntries + j))->unk4 = (void*)DVDConvertPathToEntrynum(path);
         if (v == 6) {
-            sub = (u8*)lbl_802F2908 + ents[i].unk4;
+            sub = (u8*)gSoundIndex + ents[i].unk4;
             for (j = 0; j < ents[i].unk2; j++) {
                 memset(path, 0, 0x20);
                 strcpy(path, (char*)(sub + j * 0x14 + 4));
                 strcat(path, ".son");
-                ((s32*)(lbl_802832C8 + 0x960))[k++] = DVDConvertPathToEntrynum(path);
+                ((s32*)(gSoundFileEntries + 0x960))[k++] = DVDConvertPathToEntrynum(path);
             }
         }
         id = ents[i].unk0;

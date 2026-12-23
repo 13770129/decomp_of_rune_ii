@@ -257,7 +257,7 @@ extern void fn_800BB410(void);
 extern void fn_8009AB70(s32, s32, s32, s32);
 extern void fn_800EFB04(s8);
 extern void fn_800EFF54(void);
-extern void fn_8009C994(s32, s32, s32);
+extern void StreamFade(s32, s32, s32);
 extern void fn_800BB2D8(void *);
 extern void fn_800BF63C(s32);
 
@@ -291,7 +291,7 @@ void fn_800F8914(Event_800F8914 *arg0, Input_800F8914 *arg1) {
         fn_800F8914_open();
         fn_800EFB04(((Head_800F8510 *)lbl_802F2B80)->unk0A);
         fn_800EFF54();
-        fn_8009C994(1, 2, 0x3C);
+        StreamFade(1, 2, 0x3C);
         fn_8009AB70(0x27, 0x5A, 0x3F, 0);
     } else if (arg1->unk44.b5 || arg1->unk8C.b5) {
         u8 sp14[0xC];

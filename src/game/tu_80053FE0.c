@@ -166,7 +166,7 @@ extern void fn_800586A8(f32 (*a)[4], f32 (*b)[4], f32);
 extern void fn_80058928(f32 (*a)[4], f32 (*b)[4], f32, f32, f32);
 extern void fn_8004B2F0(Track *);
 extern void fn_80008450(Vec *, Vec *, Vec *, Vec *, Vec *, f32);
-extern s32 fn_80056AB4(void);
+extern s32 CheckDiscError(void);
 extern double sin(double);
 extern double cos(double);
 
@@ -709,7 +709,7 @@ void fn_800541C0(void) {
     GXInitLightDistAttn(&l->obj, l->refDist, l->refBright, l->distFn);
     GXInitLightColor(&l->obj, l->color);
     GXLoadLightObjImm(&l->obj, l->mask);
-    if (fn_80056AB4() == 0)
+    if (CheckDiscError() == 0)
         lbl_802F250C->t += *(f32 *)(lbl_80211B80 + 0x38);
     if (lbl_802F250C->t >= lbl_802F250C->tmax) {
         u32 a;

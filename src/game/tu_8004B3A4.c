@@ -5,7 +5,7 @@ extern u8 lbl_80211B80[];
 extern void GXProject(f32, f32, f32, void *, f32 *, f32 *, f32 *, f32 *, f32 *);
 extern void GXGetProjectionv(f32 *);
 extern void GXGetViewportv(f32 *);
-extern void fn_80006074(void *);
+extern void HeapFree(void *);
 
 static f32 lbl_801BD048[6];
 f32 lbl_801BD060[6];
@@ -431,7 +431,7 @@ void fn_8004BC5C(void) {
                 lbl_801BD098[e->unk2] = NULL;
             }
             e->unk0 = 0;
-            fn_80006074(e->unkC);
+            HeapFree(e->unkC);
         }
     }
 }

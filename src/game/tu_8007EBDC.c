@@ -387,7 +387,7 @@ typedef struct {
 } Disp_8007EBDC;
 
 s32 lbl_802F2538 = 1;
-extern Disp_8007EBDC lbl_80211BC0;
+extern Disp_8007EBDC gDisplay;
 extern void GXSetZMode(s32, s32, s32);
 extern void GXSetColorUpdate(s32);
 extern void GXCopyDisp(void *, s32);
@@ -404,7 +404,7 @@ void fn_8007FE34(void) {
 
     GXSetZMode(1, 3, 1);
     GXSetColorUpdate(1);
-    g = &lbl_80211BC0;
+    g = &gDisplay;
     GXCopyDisp(g->cur, 0);
     GXDrawDone();
     fn_8008FAD8();
@@ -420,9 +420,9 @@ void fn_8007FE34(void) {
     if (VIGetRetraceCount() & 1) {
         VIWaitForRetrace();
     }
-    if (g->cur == lbl_80211BC0.fb1) {
-        g->cur = lbl_80211BC0.fb2;
+    if (g->cur == gDisplay.fb1) {
+        g->cur = gDisplay.fb2;
     } else {
-        g->cur = lbl_80211BC0.fb1;
+        g->cur = gDisplay.fb1;
     }
 }

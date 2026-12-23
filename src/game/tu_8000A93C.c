@@ -1,7 +1,7 @@
 #include "types.h"
 
-extern u8 *fn_800060A0(s32);
-extern void fn_80006074(void *);
+extern u8 *HeapAlloc(s32);
+extern void HeapFree(void *);
 extern void *memset(void *, s32, u32);
 extern s32 rand(void);
 extern double sin(double);
@@ -225,7 +225,7 @@ void fn_8000AEBC(u8 *out, u8 n) {
 
     i = n;
     sz = n;
-    tmp = fn_800060A0(sz);
+    tmp = HeapAlloc(sz);
     memset(tmp, 0xFF, sz);
     do {
         r = rand() % i;
@@ -246,7 +246,7 @@ void fn_8000AEBC(u8 *out, u8 n) {
     for (i = 0; i < n; i++) {
         out[i] = tmp[i];
     }
-    fn_80006074(tmp);
+    HeapFree(tmp);
 }
 
 void fn_8000AFA8(Mover_8000A93C *m, f32 dx, f32 dy, f32 dz) {

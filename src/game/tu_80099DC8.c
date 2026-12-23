@@ -38,11 +38,11 @@ extern void fn_80047928(s32, void *, u16, s32);
 extern s32 fn_801280D4(void *);
 extern u32 fn_8005520C(u16);
 extern void fn_8009ACD8(void *, void *, u16, u16, s32);
-extern u8 lbl_802832C8[];
+extern u8 gSoundFileEntries[];
 extern Item_80099DC8 lbl_8027E800[];
 extern u8 lbl_80211B80[];
 extern u8 lbl_802F28F8[2];
-extern Cnt_80099DC8 *lbl_802F2908;
+extern Cnt_80099DC8 *gSoundIndex;
 
 typedef struct {
     u8 pad[0x30];
@@ -94,11 +94,11 @@ static inline u16 Kind_80099DC8(s8 c) {
 }
 
 static inline void Call_80099DC8(s32 id, s32 idx, u16 unk0) {
-    fn_80047928(id, ((Pair_80099DC8 *)lbl_802832C8)[idx].unk0, unk0, 0);
+    fn_80047928(id, ((Pair_80099DC8 *)gSoundFileEntries)[idx].unk0, unk0, 0);
 }
 
 static inline void CallOff_80099DC8(s32 id, s32 idx, u16 unk0) {
-    fn_80047928(id, *(void **)(lbl_802832C8 + idx * 8 + 4), unk0, 0);
+    fn_80047928(id, *(void **)(gSoundFileEntries + idx * 8 + 4), unk0, 0);
 }
 
 void fn_80099DC8(void)
@@ -112,7 +112,7 @@ void fn_80099DC8(void)
   unsigned int new_var2;
   u16 new_var;
   u16 ret;
-  ptr = lbl_802F2908;
+  ptr = gSoundIndex;
   ent = ptr->entries;
   for (i = 0; i < ptr->count; i++, ent++)
   {
@@ -194,7 +194,7 @@ void fn_8009A000(void) {
     char sp8[0x10];
 
     k = 0;
-    ptr = lbl_802F2908;
+    ptr = gSoundIndex;
     ent = ptr->entries;
     for (i = 0; i < ptr->count; i++, ent++) {
         switch (ent->unk8) {
@@ -225,12 +225,12 @@ void fn_8009A000(void) {
         lbl_8027E800[ent->unk0].unk14 = 1;
 
         if ((u16)v == 6) {
-            Sub_80099DC8 *sub = (Sub_80099DC8 *)((u8 *)lbl_802F2908 + ent->unk4);
+            Sub_80099DC8 *sub = (Sub_80099DC8 *)((u8 *)gSoundIndex + ent->unk4);
 
             for (v = 0; v < ent->unk2; k++, v++, sub++) {
                 switch (ret) {
                 case 0:
-                    fn_80047928(0x15, ((void **)(lbl_802832C8 + 0x960))[k], v, 0);
+                    fn_80047928(0x15, ((void **)(gSoundFileEntries + 0x960))[k], v, 0);
                     fn_8009ACD8(
                         &((Big_80099DC8 *)lbl_8027E800)->a[v],
                         sub->unk4,
@@ -240,7 +240,7 @@ void fn_8009A000(void) {
                     );
                     break;
                 case 1:
-                    fn_80047928(0x15, ((void **)(lbl_802832C8 + 0x960))[k], v + 0x64, 0);
+                    fn_80047928(0x15, ((void **)(gSoundFileEntries + 0x960))[k], v + 0x64, 0);
                     fn_8009ACD8(
                         &((Big_80099DC8 *)lbl_8027E800)->b[v],
                         sub->unk4,

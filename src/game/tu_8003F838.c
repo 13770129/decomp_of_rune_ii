@@ -1020,8 +1020,8 @@ void fn_80041514(Obj_8003F838 *arg0, Work_8003F838 *arg1) {
 }
 
 extern void fn_80045078(void);
-extern void fn_8009D008(u32, u32, u8);
-extern u8 lbl_802F2920;
+extern void StreamPlay(u32, u32, u8);
+extern u8 gStreamMasterVolume;
 
 void fn_80041618(void) {
     Obj_8003F838 *o;
@@ -1226,7 +1226,7 @@ void fn_80041D1C(void) {
     fn_80009600(0x39);
     fn_80099654();
     fn_80099830(0, 1, 22000.0f, 22000.0f);
-    fn_8009D008(6, 0, lbl_802F2920);
+    StreamPlay(6, 0, gStreamMasterVolume);
 }
 
 extern s32 fn_80016304(Obj_8003F838 *, u16);

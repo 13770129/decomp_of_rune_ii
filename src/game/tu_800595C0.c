@@ -420,7 +420,7 @@ extern void fn_800BF164(void);
 extern void fn_800BB410(void);
 extern void fn_800B9EDC(void);
 extern void fn_800B90EC(void);
-extern void fn_8009CD48(void);
+extern void StreamStopAll(void);
 extern void fn_800B9C34(McHdr *);
 extern void fn_800B8E84(McHdr *);
 extern void fn_800B9C24(u8);
@@ -722,7 +722,7 @@ s16 fn_800599C4(void) {
         if (fn_800BEBD8() == 0xFFFF) {
             switch (fn_800BEBC8()) {
             case 0:
-                fn_8009CD48();
+                StreamStopAll();
                 GXDrawDone();
                 VISetBlack(TRUE);
                 VIFlush();
@@ -1130,7 +1130,7 @@ s16 fn_8005A610(void) {
         if (fn_800BEBD8() == 0xFFFF) {
             switch (fn_800BEBC8()) {
             case 0:
-                fn_8009CD48();
+                StreamStopAll();
                 GXDrawDone();
                 VISetBlack(TRUE);
                 VIFlush();
@@ -1393,7 +1393,7 @@ s16 fn_8005AD9C(void) {
         if (fn_800BEBD8() == 0xFFFF) {
             switch (fn_800BEBC8()) {
             case 0:
-                fn_8009CD48();
+                StreamStopAll();
                 GXDrawDone();
                 VISetBlack(TRUE);
                 VIFlush();
@@ -2872,7 +2872,7 @@ s16 fn_8005DB30(void) {
             if (fn_800BEBD8() == 0xFFFF) {
                 switch (fn_800BEBC8()) {
                 case 0:
-                    fn_8009CD48();
+                    StreamStopAll();
                     GXDrawDone();
                     VISetBlack(TRUE);
                     VIFlush();
@@ -3484,7 +3484,7 @@ s16 fn_8005EF68(void) {
         if (fn_800BEBD8() == 0xFFFF) {
             switch (fn_800BEBC8()) {
             case 0:
-                fn_8009CD48();
+                StreamStopAll();
                 GXDrawDone();
                 VISetBlack(TRUE);
                 VIFlush();

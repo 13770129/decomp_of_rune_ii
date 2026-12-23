@@ -163,22 +163,22 @@ extern void GXSetNumTevStages(s32);
 extern void GXSetTexCoordGen2(s32, s32, s32, s32, s32, s32);
 extern void GXSetTevOrder(s32, s32, s32, s32);
 extern void GXSetBlendMode(s32, s32, s32, s32);
-extern void fn_80005BA4(void);
+extern void UpdatePads(void);
 extern void fn_80047AD8(void);
 extern void fn_8005694C(void);
-extern s32 fn_80056AB4(void);
+extern s32 CheckDiscError(void);
 extern u32 fn_80057698(void);
 extern void fn_8007FE34(void);
 extern void fn_8007FF00(void);
 extern void fn_80098C10(void);
 extern void fn_80098C14(void);
-extern void fn_8009B250(void);
-extern void fn_8009CD48(void);
+extern void StreamResumeAfterDiscError(void);
+extern void StreamStopAll(void);
 extern void fn_800A107C(void);
 extern u8 lbl_802F281C;
 extern s8 lbl_802F281E;
-extern void fn_8009A3E8(void);
-extern void fn_80017D70(const char *, void *);
+extern void SoundLoadIndex(void);
+extern void LoadFile(const char *, void *);
 extern void fn_800A1280(void *);
 extern void fn_8002BD98(void *);
 extern void fn_80018708(void);
@@ -186,7 +186,7 @@ extern void fn_8004C2C8(void *);
 extern void fn_80061B18(void);
 extern void fn_8009A274(void);
 extern void fn_800466D8(void);
-extern s32 fn_80017A84(void);
+extern s32 UpdateWhileLoading(void);
 extern u32 fn_800466D0(void);
 extern u8 *lbl_802F2828;
 extern u8 *lbl_802F280C;
@@ -247,12 +247,12 @@ void fn_8007047C(void) {
             y += 32.0f;
         }
         while (1) {
-            fn_80005BA4();
+            UpdatePads();
             btn = fn_80006014(0);
             if (fn_80057698() != 0) {
                 continue;
             }
-            if (fn_80017A84() != 0) {
+            if (UpdateWhileLoading() != 0) {
                 continue;
             }
             fn_8007FF00();
@@ -446,8 +446,8 @@ void fn_80070BC4(void) {
     u32 off;
 
     if (lbl_802F281D == 0) {
-        fn_8009A3E8();
-        fn_80017D70((char *)lbl_8015D3A4, &lbl_802F2828);
+        SoundLoadIndex();
+        LoadFile((char *)lbl_8015D3A4, &lbl_802F2828);
         h = (u32 *)lbl_802F2828 + 2;
         if (*h != 0) {
             *(u8 **)(lbl_8028A378 + 0x1C) = lbl_802F2828 + *h;
@@ -480,7 +480,7 @@ void fn_80070BC4(void) {
         fn_8009A274();
         do {
             fn_800466D8();
-            fn_80017A84();
+            UpdateWhileLoading();
         } while (fn_800466D0() != 0);
         DVDChangeDir(lbl_8015D364);
         fn_80017C10((char *)lbl_8015D398, 7);
@@ -520,7 +520,7 @@ s32 fn_80070D80(void) {
     }
     lbl_802F281E = 0;
     while (lbl_80211B80[0xA] != 0) {
-        fn_80005BA4();
+        UpdatePads();
         fn_80098C14();
         fn_80098C10();
         switch (lbl_80211B80[0xA]) {
@@ -560,20 +560,20 @@ s32 fn_80070D80(void) {
             break;
         }
         fn_8007FF00();
-        if (fn_80056AB4() != 0) {
+        if (CheckDiscError() != 0) {
             fn_8005694C();
         } else {
             if (lbl_802F2818 != NULL) {
                 lbl_802F2818();
             }
-            fn_8009B250();
+            StreamResumeAfterDiscError();
         }
         fn_8007FE34();
         if (fn_80057698() != 0) {
             lbl_80211B80[0xA] = 3;
         }
     }
-    fn_8009CD48();
+    StreamStopAll();
     fn_800A107C();
     fn_800AA460();
     lbl_802F2818 = NULL;

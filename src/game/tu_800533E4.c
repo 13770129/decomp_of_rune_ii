@@ -101,7 +101,7 @@ typedef struct {
     void *fifoObj;
 } Disp_800533E4;
 
-extern Disp_800533E4 lbl_80211BC0;
+extern Disp_800533E4 gDisplay;
 extern RenderMode_800533E4 GXNtsc480IntDf;
 extern void *__OSCurrHeap;
 extern void OSInit(void);
@@ -131,7 +131,7 @@ extern void VISetNextFrameBuffer(void *);
 extern void VIFlush(void);
 extern void VIWaitForRetrace(void);
 
-void fn_80053478(void) {
+void InitSystem(void) {
     Disp_800533E4 *d;
     u8 *lo;
     u8 *hi;
@@ -147,11 +147,11 @@ void fn_80053478(void) {
     fn_80005F74(1, 0x4000, 0x20);
     fn_80005DDC(0, 0xFFFF, 0x1E, 1);
     fn_80005DDC(1, 0xFFFF, 0x1E, 1);
-    lbl_80211BC0.rmode = &GXNtsc480IntDf;
-    VIConfigure(lbl_80211BC0.rmode);
+    gDisplay.rmode = &GXNtsc480IntDf;
+    VIConfigure(gDisplay.rmode);
     lo = OSGetArenaLo();
     hi = OSGetArenaHi();
-    d = &lbl_80211BC0;
+    d = &gDisplay;
     fbSize = (u16)(d->rmode->fbWidth + 15 & 0xFFF0) * d->rmode->xfbHeight * 2;
     d->xfb1 = (void *)(((u32)lo + 0x1F) & ~0x1F);
     d->xfb2 = (void *)(((u32)d->xfb1 + fbSize + 0x1F) & ~0x1F);
@@ -164,25 +164,25 @@ void fn_80053478(void) {
     arenaLo = (u8 *)(((u32)arenaLo + 0x1F) & ~0x1F);
     OSSetCurrentHeap(OSCreateHeap(arenaLo, arenaHi));
     OSSetArenaLo(arenaLo = arenaHi);
-    lbl_80211BC0.fifo = OSAllocFromHeap(__OSCurrHeap, 0x40000);
-    lbl_80211BC0.fifoObj = GXInit(lbl_80211BC0.fifo, 0x40000);
+    gDisplay.fifo = OSAllocFromHeap(__OSCurrHeap, 0x40000);
+    gDisplay.fifoObj = GXInit(gDisplay.fifo, 0x40000);
     fn_800A1310();
-    GXSetViewport(0.0f, 0.0f, lbl_80211BC0.rmode->fbWidth, lbl_80211BC0.rmode->xfbHeight, 0.0f, 1.0f);
-    GXSetScissor(0, 0, lbl_80211BC0.rmode->fbWidth, lbl_80211BC0.rmode->efbHeight);
-    GXSetDispCopySrc(0, 0, lbl_80211BC0.rmode->fbWidth, lbl_80211BC0.rmode->efbHeight);
-    GXSetDispCopyDst(lbl_80211BC0.rmode->fbWidth, lbl_80211BC0.rmode->xfbHeight);
-    GXSetDispCopyYScale((f32)lbl_80211BC0.rmode->xfbHeight / (f32)lbl_80211BC0.rmode->efbHeight);
-    GXSetCopyFilter(lbl_80211BC0.rmode->aa, lbl_80211BC0.rmode->sample_pattern, 1, lbl_80211BC0.rmode->vfilter);
-    if (lbl_80211BC0.rmode->aa) {
+    GXSetViewport(0.0f, 0.0f, gDisplay.rmode->fbWidth, gDisplay.rmode->xfbHeight, 0.0f, 1.0f);
+    GXSetScissor(0, 0, gDisplay.rmode->fbWidth, gDisplay.rmode->efbHeight);
+    GXSetDispCopySrc(0, 0, gDisplay.rmode->fbWidth, gDisplay.rmode->efbHeight);
+    GXSetDispCopyDst(gDisplay.rmode->fbWidth, gDisplay.rmode->xfbHeight);
+    GXSetDispCopyYScale((f32)gDisplay.rmode->xfbHeight / (f32)gDisplay.rmode->efbHeight);
+    GXSetCopyFilter(gDisplay.rmode->aa, gDisplay.rmode->sample_pattern, 1, gDisplay.rmode->vfilter);
+    if (gDisplay.rmode->aa) {
         GXSetPixelFmt(2, 0);
     } else {
         GXSetPixelFmt(1, 0);
     }
     VISetNextFrameBuffer(d->xfb1);
-    lbl_80211BC0.cur = d->xfb2;
+    gDisplay.cur = d->xfb2;
     VIFlush();
     VIWaitForRetrace();
-    if (lbl_80211BC0.rmode->viTVmode & 1) {
+    if (gDisplay.rmode->viTVmode & 1) {
         VIWaitForRetrace();
     }
 }
@@ -202,7 +202,7 @@ void fn_80053770(s16 arg0, s16 arg1, s32 arg2) {
 }
 
 extern void *fn_80005FB8(s32);
-extern void fn_80006074(void *);
+extern void HeapFree(void *);
 extern void *memset(void *, s32, u32);
 
 s32 fn_800537A4(void) {
@@ -386,7 +386,7 @@ void fn_80053CF4(void) {
     s32 i;
 
     if (lbl_8020D668.unk0 != NULL) {
-        fn_80006074(lbl_8020D668.unk0);
+        HeapFree(lbl_8020D668.unk0);
         lbl_8020D668.unk0 = NULL;
     }
     for (i = 0; i < 3; i++) {
@@ -394,7 +394,7 @@ void fn_80053CF4(void) {
     }
     m = &lbl_8020D668;
     if (m->unk10 != NULL) {
-        fn_80006074(m->unk10);
+        HeapFree(m->unk10);
         m->unk10 = NULL;
     }
     lbl_8020D668.unk14 = 0;
@@ -402,11 +402,11 @@ void fn_80053CF4(void) {
 }
 
 extern void DVDChangeDir(const char *);
-extern void fn_80017D70(const char *, void *);
+extern void LoadFile(const char *, void *);
 extern u32 fn_800EED6C(void);
 extern u32 fn_800EF314(void);
 extern u32 fn_800EDD90(void);
-extern u8 *fn_800060A0(u32);
+extern u8 *HeapAlloc(u32);
 extern void fn_80061610(void);
 extern void fn_800EF15C(Desc_800533E4 *, Param_800533E4 *);
 extern void fn_800EF728(Desc_800533E4 *, Param_800533E4 *);
@@ -446,7 +446,7 @@ void fn_80053DA4(void) {
 
     DVDChangeDir(lbl_8015CEDC);
     memset(&lbl_8020D668, 0, 0x58);
-    fn_80017D70(lbl_8015CED0, &hdr);
+    LoadFile(lbl_8015CED0, &hdr);
     SetHdr_800533E4(hdr);
     max = 0;
     sz[0] = (fn_800EED6C() + 0x1F) & ~0x1F;
@@ -466,7 +466,7 @@ void fn_80053DA4(void) {
             max2 = sz[k];
         }
     }
-    lbl_8020D668.unk10 = (Desc_800533E4 *)fn_800060A0(max + max2);
+    lbl_8020D668.unk10 = (Desc_800533E4 *)HeapAlloc(max + max2);
     lbl_8020D668.unk14 = (u32)lbl_8020D668.unk10 + max;
     lbl_8020D668.fnI[0] = fn_800EF15C;
     lbl_8020D668.fnA[0] = fn_800EF054;

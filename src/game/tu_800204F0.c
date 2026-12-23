@@ -380,7 +380,7 @@ typedef struct Env_80021494 {
 extern struct {
     RMode_80021494 *p;
     u8 pad4[8];
-} lbl_80211BC0;
+} gDisplay;
 extern void GXSetScissor(s32, s32, u16, u16);
 extern void GXInitFogAdjTable(void *, s32, void *);
 extern void GXSetFogRangeAdj(s32, s32, void *);
@@ -492,7 +492,7 @@ inline static u32 Hidden_80021494(Obj *o)
 
 /* fn_80021494 (matched): scene draw, passes over the object pools + the sort-list drain (FLUSH, same block as
    fn_800210C8) and fn_80023ACC's visibility test inlined (Hidden). The entry store is a real G211B80.unk24 field
-   (a cast pointer store aliases lbl_80211BC0 and keeps its load below the store). */
+   (a cast pointer store aliases gDisplay and keeps its load below the store). */
 inline static void DrawSky(void)
 {
   Obj *sky;
@@ -962,7 +962,7 @@ void fn_80022E3C(void)
       memcpy(save, ((u8 *) lbl_802F24C8) + 0xB0, 0x30);
       PSMTXConcat(((u8 *) lbl_802F24C8) + 0xB0, &m, ((u8 *) lbl_802F24C8) + 0xB0);
       *(((u8 *) lbl_802F24C8) + 0x162) = 1;
-      GXSetScissor(0, 0, lbl_80211BC0.p->fbWidth, lbl_80211BC0.p->efbHeight);
+      GXSetScissor(0, 0, gDisplay.p->fbWidth, gDisplay.p->efbHeight);
       GXSetZMode(1, 3, 1);
       C_MTXPerspective(lbl_802F24C8, lbl_802F2750->unk2F0, 1.3333334f, 100.0f, 300000.0f);
       GXSetProjection(lbl_802F24C8, 0);
@@ -1015,7 +1015,7 @@ void fn_80021494(void) {
     Color *fp;
 
     lbl_80211B80.unk24 = 0;
-    GXSetScissor(0, 0, lbl_80211BC0.p->fbWidth, lbl_80211BC0.p->efbHeight);
+    GXSetScissor(0, 0, gDisplay.p->fbWidth, gDisplay.p->efbHeight);
     GXSetZMode(1, 3, 1);
     C_MTXPerspective(lbl_802F24C8, lbl_802F2750->unk2F0, 1.3333334f, 100.0f, 250000.0f);
     GXSetProjection(lbl_802F24C8, 0);

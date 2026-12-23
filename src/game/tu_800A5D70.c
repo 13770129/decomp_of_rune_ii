@@ -26,7 +26,7 @@ extern void *memset(void *, s32, u32);
 extern void fn_80070D34(void);
 extern Pad_800A5D70 *fn_80005FB8(s32);
 extern void fn_8009AB70(s32, s32, s32, s32);
-extern void fn_8009C810(s32, s32);
+extern void StreamFadeAll(s32, s32);
 
 typedef struct {
     f32 unk0;
@@ -89,8 +89,8 @@ extern s32 fn_800606D8(void);
 extern void fn_8006077C(s32, s32, s32, s32);
 extern void fn_80098A5C(u8, u8);
 extern void fn_80099B78(s32);
-extern void fn_8009D008(s32, s32, s32);
-extern void fn_8009C994(s32, s32, s32);
+extern void StreamPlay(s32, s32, s32);
+extern void StreamFade(s32, s32, s32);
 extern void fn_80099A6C(s32);
 extern void fn_80061748(void);
 extern void fn_800EFD4C(void);
@@ -297,7 +297,7 @@ void fn_800A5D70(void) {
         fn_8006077C(0, 0x2000, 0, 0);
         fn_80098A5C(lbl_802F2810.unk1, lbl_802F2810.unk2);
         fn_80099B78(0x64);
-        fn_8009D008(2, 1, 0x80);
+        StreamPlay(2, 1, 0x80);
         break;
     case 1:
         r = fn_800606D8();
@@ -328,7 +328,7 @@ void fn_800A5D70(void) {
             CNT_800A5D70 = 0;
             g[1] = 7;
             lbl_8028F970[5] = 0;
-            fn_8009C994(2, 2, 0x14);
+            StreamFade(2, 2, 0x14);
             fn_80099A6C(0);
         }
         if ((s8)++lbl_8028F970[4] > 60) {
@@ -342,7 +342,7 @@ void fn_800A5D70(void) {
             CNT_800A5D70 = 0;
             g[1] = 7;
             lbl_8028F970[5] = 0;
-            fn_8009C994(2, 2, 0x14);
+            StreamFade(2, 2, 0x14);
             fn_80099A6C(0);
         }
         break;
@@ -485,7 +485,7 @@ void fn_800A89E0(void) {
             }
             lbl_802F2568.unk4 = 0;
             fn_8009AB70(0x27, 0x5A, 0x3F, 0);
-            fn_8009C810(2, 0x28);
+            StreamFadeAll(2, 0x28);
         }
     }
 }

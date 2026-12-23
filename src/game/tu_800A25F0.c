@@ -27,7 +27,7 @@ extern struct {
 extern struct {
     RMode_800A25F0 *rmode;
     u8 pad[0x10];
-} lbl_80211BC0;
+} gDisplay;
 extern AudioInfo_800A25F0 lbl_8028C818;
 extern u32 lbl_8028C828[6];
 extern s32 __OSCurrHeap;
@@ -75,8 +75,8 @@ s32 fn_800A25F0(s32 path, s32 arg1) {
     }
     fn_800A3BA4(lbl_8028C828);
     fn_800A3B5C(&lbl_8028C818);
-    lbl_802F295C = (lbl_80211BC0.rmode->fbWidth - lbl_8028C828[0]) / 2;
-    lbl_802F2958 = (lbl_80211BC0.rmode->efbHeight - lbl_8028C828[1]) / 2;
+    lbl_802F295C = (gDisplay.rmode->fbWidth - lbl_8028C828[0]) / 2;
+    lbl_802F2958 = (gDisplay.rmode->efbHeight - lbl_8028C828[1]) / 2;
     lbl_802F2960[0] = fn_800A498C();
     lbl_802F2954 = OSAllocFromHeap(__OSCurrHeap, lbl_802F2960[0]);
     if (lbl_802F2954 == NULL) {

@@ -14,6 +14,7 @@ void GXAbortFrame(void);
 void GXSetDrawDone(void);
 void GXDrawDone(void);
 void GXPixModeSync(void);
+void GXTexModeSync(void);
 void GXPokeAlphaMode(GXCompare comp, u8 threshold);
 void GXPokeAlphaRead(GXAlphaReadMode mode);
 void GXPokeAlphaUpdate(GXBool enable_update);

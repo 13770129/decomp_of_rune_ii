@@ -558,8 +558,8 @@ void fn_8004A01C(u16 *str, Font *font, f32 *outW, s32 *outN, s32 *outLines)
 extern int vsprintf(char *, const char *, va_list);
 extern s32 fn_80047C78(char *, s32);
 extern void fn_80047D48(u16 *, s32, char *, s32);
-extern void *fn_800060A0(s32);
-extern void fn_80006074(void *);
+extern void *HeapAlloc(s32);
+extern void HeapFree(void *);
 
 typedef struct {
     f32 x, y, z;
@@ -726,7 +726,7 @@ void fn_8004A1D0(TxSrc *t, char *s)
   {
     return;
   }
-  buf = fn_800060A0((((++n) * 2) + 0x1F) & (~0x1F));
+  buf = HeapAlloc((((++n) * 2) + 0x1F) & (~0x1F));
   str = buf;
   fn_80047D48(buf, n, s, -1);
   fn_8004A01C(buf, font, &width, &cnt, &lines);
@@ -818,7 +818,7 @@ void fn_8004A1D0(TxSrc *t, char *s)
     }
   }
 
-  fn_80006074(buf);
+  HeapFree(buf);
 }
 
 
@@ -841,10 +841,10 @@ void fn_8004A798(f32 *outW, s32 *outN, s32 *outLines, const char *fmt, ...)
         len = fn_80047C78(buf, -1);
         if (len + 1 > 1) {
             n = len + 1;
-            w = fn_800060A0((n * 2 + 0x1F) & ~0x1F);
+            w = HeapAlloc((n * 2 + 0x1F) & ~0x1F);
             fn_80047D48(w, n, buf, -1);
             fn_8004A01C(w, font, outW, outN, outLines);
-            fn_80006074(w);
+            HeapFree(w);
         }
     }
 }
@@ -880,10 +880,10 @@ f32 fn_8004A8B0(const char *fmt, ...)
     }
     n = len + 1;
 
-    w = fn_800060A0((n * 2 + 0x1F) & ~0x1F);
+    w = HeapAlloc((n * 2 + 0x1F) & ~0x1F);
     fn_80047D48(w, n, buf, -1);
     fn_8004A01C(w, font, &width, &cnt, &lines);
-    fn_80006074(w);
+    HeapFree(w);
     return width;
 }
 

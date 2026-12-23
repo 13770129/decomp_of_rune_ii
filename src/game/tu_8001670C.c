@@ -1,23 +1,23 @@
 #include "types.h"
 
 u8 lbl_802F2729;
-u8 lbl_802F2728;
+u8 gFileReadDone;
 
-extern void fn_80005BA4(void);
+extern void UpdatePads(void);
 extern void fn_8005694C(void);
-extern s32 fn_80056AB4(void);
+extern s32 CheckDiscError(void);
 extern void fn_80057698(void);
 extern void fn_8007E604(void);
 extern void fn_8007E660(void);
 extern void fn_8007FE34(void);
 extern void fn_8007FF00(void);
 extern void fn_8009A8C4(void);
-extern void fn_8009B250(void);
+extern void StreamResumeAfterDiscError(void);
 extern void fn_800CCA28(void);
 
 extern u32 GXGetTexBufferSize(u16, u16, u32, s32, s32);
 extern void GXInitTexObj(void *, void *, u16, u16, s32, s32, s32, s32);
-extern void *fn_800060A0(u32);
+extern void *HeapAlloc(u32);
 extern void *memset(void *, int, u32);
 
 typedef struct {
@@ -291,11 +291,11 @@ extern void GXSetVtxAttrFmt(s32, s32, s32, s32, s32);
 extern void fn_800A1818(void);
 void fn_8001778C(void *view, s32 cull, s32 z);
 
-void fn_800179EC(s32 arg0);
+void OnFileRead(s32 arg0);
 
 s32 fn_80017A00(void);
 
-s32 fn_80017A84(void);
+s32 UpdateWhileLoading(void);
 
 
 typedef struct {
@@ -308,7 +308,7 @@ extern s32 DVDConvertPathToEntrynum(char *);
 extern s32 DVDFastOpen(s32, DVDFileInfo_8001670C *);
 extern s32 DVDReadAsyncPrio(DVDFileInfo_8001670C *, void *, s32, s32, void (*)(s32), s32);
 extern s32 DVDClose(DVDFileInfo_8001670C *);
-extern void fn_80006074(void *);
+extern void HeapFree(void *);
 extern void DCInvalidateRange(void *, u32);
 extern void fn_80059078(void *);
 extern u8 lbl_8023EC78[];
@@ -330,16 +330,16 @@ static inline BOOL Load_8001670C(char *path, void **buf) {
     }
     len = fi.length;
     len = (len + 0x1F) & ~0x1F;
-    *buf = fn_800060A0(len);
-    if (DVDReadAsyncPrio(&fi, *buf, len, 0, fn_800179EC, 2) == 0) {
+    *buf = HeapAlloc(len);
+    if (DVDReadAsyncPrio(&fi, *buf, len, 0, OnFileRead, 2) == 0) {
         DVDClose(&fi);
-        fn_80006074(*buf);
+        HeapFree(*buf);
         *buf = NULL;
         return 0;
     }
-    lbl_802F2728 = 0;
-    while (lbl_802F2728 == 0) {
-        fn_80017A84();
+    gFileReadDone = 0;
+    while (gFileReadDone == 0) {
+        UpdateWhileLoading();
     }
     DCInvalidateRange(*buf, len);
     DVDClose(&fi);
@@ -349,7 +349,7 @@ BOOL fn_80017AD0(char *path, s32 id);
 
 BOOL fn_80017C10(char *path, s32 id);
 
-BOOL fn_80017D70(char *path, void **buf);
+BOOL LoadFile(char *path, void **buf);
 
 BOOL fn_80017E8C(s32 team, Slot_8001670C *slot);
 
@@ -396,7 +396,7 @@ BOOL fn_80017E8C(s32 team, Slot_8001670C *slot) {
     return 0;
 }
 
-BOOL fn_80017D70(char *path, void **buf) {
+BOOL LoadFile(char *path, void **buf) {
     DVDFileInfo_8001670C fi;
     s32 n;
     u32 len;
@@ -411,16 +411,16 @@ BOOL fn_80017D70(char *path, void **buf) {
     }
     len = fi.length;
     len = (len + 0x1F) & ~0x1F;
-    *buf = fn_800060A0(len);
-    if (DVDReadAsyncPrio(&fi, *buf, len, 0, fn_800179EC, 2) == 0) {
+    *buf = HeapAlloc(len);
+    if (DVDReadAsyncPrio(&fi, *buf, len, 0, OnFileRead, 2) == 0) {
         DVDClose(&fi);
-        fn_80006074(*buf);
+        HeapFree(*buf);
         *buf = NULL;
         return 0;
     }
-    lbl_802F2728 = 0;
-    while (lbl_802F2728 == 0) {
-        fn_80017A84();
+    gFileReadDone = 0;
+    while (gFileReadDone == 0) {
+        UpdateWhileLoading();
     }
     DCInvalidateRange(*buf, len);
     DVDClose(&fi);
@@ -450,22 +450,22 @@ BOOL fn_80017AD0(char *path, s32 id) {
     return 1;
 }
 
-s32 fn_80017A84(void) {
-    if (fn_80056AB4() != 0) {
-        fn_80005BA4();
+s32 UpdateWhileLoading(void) {
+    if (CheckDiscError() != 0) {
+        UpdatePads();
         fn_80057698();
         fn_8007FF00();
         fn_8005694C();
         fn_8007FE34();
         return 1;
     }
-    fn_8009B250();
+    StreamResumeAfterDiscError();
     return 0;
 }
 
 s32 fn_80017A00(void) {
-    if (fn_80056AB4() != 0) {
-        fn_80005BA4();
+    if (CheckDiscError() != 0) {
+        UpdatePads();
         fn_80057698();
         if (lbl_802F2729 == 0) {
             fn_8009A8C4();
@@ -482,13 +482,13 @@ s32 fn_80017A00(void) {
         lbl_802F2729 = 0;
         fn_8007E604();
     }
-    fn_8009B250();
+    StreamResumeAfterDiscError();
     return 0;
 }
 
-void fn_800179EC(s32 arg0) {
+void OnFileRead(s32 arg0) {
     if (arg0 >= 0) {
-        lbl_802F2728 = 1;
+        gFileReadDone = 1;
     }
 }
 
@@ -739,7 +739,7 @@ void fn_80016B54(Struct80016B54 *arg0, u16 arg1, u16 arg2) {
     u32 size;
 
     size = GXGetTexBufferSize(arg1, arg2, 3, 0, 0);
-    arg0->unk0 = fn_800060A0(size);
+    arg0->unk0 = HeapAlloc(size);
     memset(arg0->unk0, 0x80, size);
     GXInitTexObj(arg0->unk20, arg0->unk0, arg1, arg2, 3, 0, 0, 0);
     arg0->unk4 = arg1;
